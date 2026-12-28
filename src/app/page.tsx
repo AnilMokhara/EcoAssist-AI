@@ -689,6 +689,10 @@ export default function HomePage() {
           shown_tips: ctx.shown_tips,
         }),
       });
+      if (res.status === 429) {
+        const rlErr = (await res.json().catch(() => null)) as { answer?: string } | null;
+        throw new Error(rlErr?.answer || "Too many requests right now. Please wait a moment and try again.");
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: ChatResponse = await res.json();
 
@@ -719,14 +723,17 @@ export default function HomePage() {
         );
         setMessages(finalMessages);
       }
-    } catch {
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message.includes("Too many requests")
+          ? err.message
+          : "Unable to reach the EcoAssist AI backend right now. Please try again shortly.";
       const finalMessages: ChatMessage[] = [
         ...pendingMessages,
         {
           role: "bot",
           data: {
-            answer:
-              "Unable to reach the EcoAssist AI backend right now. Please try again shortly.",
+            answer: msg,
             is_known: false,
             is_unknown: true,
             is_error: true,
@@ -780,6 +787,9 @@ export default function HomePage() {
         }),
       });
       const data: ChatResponse = await res.json();
+      if (res.status === 429) {
+        throw new Error(data.answer || "Too many requests right now. Please wait a moment and try again.");
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const detectedDomain =
@@ -806,7 +816,11 @@ export default function HomePage() {
         );
         setMessages(finalMessages);
       }
-    } catch {
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message.includes("Too many requests")
+          ? err.message
+          : "Unable to analyze the image right now. Please try again with a clearer photo.";
       const finalMessages: ChatMessage[] = [
         ...baseMessages,
         { role: "user", text: "EcoScan photo", imageUrl: previewUrl },
@@ -816,8 +830,7 @@ export default function HomePage() {
             is_known: false,
             is_unknown: true,
             is_error: true,
-            answer:
-              "Unable to analyze the image right now. Please try again with a clearer photo.",
+            answer: msg,
           },
         },
       ];
