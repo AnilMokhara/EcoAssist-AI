@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import CameraButton from "@/components/CameraButton";
 import EcoPlanModal, { type SavedTip } from "@/components/EcoPlanModal";
+import VoiceButton from "@/components/VoiceButton";
+import InstallAppButton from "@/components/InstallAppButton";
 import { CONCERNS, type Concern } from "@/lib/contracts";
 
 interface Correction {
@@ -90,6 +92,12 @@ const THREADS_STORAGE_KEY = "ecoassist_chat_threads_v2";
 const LEGACY_STORAGE_KEY = "ecoassist_chat_history_v1";
 const MAX_THREADS = 25;
 const ECO_PLAN_STORAGE_KEY = "ecoassist_eco_plan_v1";
+const LANG_STORAGE_KEY = "ecoassist_lang_v1";
+
+type LangCode = "en" | "te" | "hi";
+const LANG_LABELS: Record<LangCode, string> = { en: "EN", te: "\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41", hi: "\u0939\u093f\u0928\u094d\u0926\u0940" };
+const SPEECH_LOCALE: Record<LangCode, string> = { en: "en-IN", te: "te-IN", hi: "hi-IN" };
+const clientTranslationCache = new Map<string, { answer: string; recommendations: string[] }>();
 
 const tipKey = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -567,6 +575,7 @@ export default function HomePage() {
   const [savedTips, setSavedTips] = useState<SavedTip[]>([]);
   const [planOpen, setPlanOpen] = useState(false);
   const [planTab, setPlanTab] = useState<"plan" | "calc">("plan");
+  const [lang, setLang] = useState<LangCode>("en");
   const chatEndRef = useRef<HTMLDivElement>(null);
   const activeThreadIdRef = useRef<string | null>(null);
 
@@ -655,6 +664,32 @@ export default function HomePage() {
       persistSavedTips(next);
       return next;
     });
+  };
+
+  useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+      if (savedLang === "en" || savedLang === "te" || savedLang === "hi") setLang(savedLang);
+    } catch {
+      // ignore storage errors
+    }
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const handleLangChange = (next: LangCode) => {
+    setLang(next);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, next);
+    } catch {
+      // ignore
+    }
   };
 
   useEffect(() => {
@@ -779,11 +814,28 @@ export default function HomePage() {
     setLoading(true);
 
     try {
+      let queryForApi = query;
+      if (/[\u0C00-\u0C7F\u0900-\u097F]/.test(query)) {
+        try {
+          const trRes = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode: "to_english", text: query }),
+          });
+          if (trRes.ok) {
+            const trData = (await trRes.json()) as { translated?: string };
+            if (trData.translated?.trim()) queryForApi = trData.translated.trim();
+          }
+        } catch {
+          // fall back to original query
+        }
+      }
+
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          query,
+          query: queryForApi,
           concern: requestConcern,
           auto_detect: isAuto,
           history: ctx.history,
@@ -1132,6 +1184,20 @@ export default function HomePage() {
                 <span>{domainBadge}</span>
               </div>
 
+              <select
+                className="lang-select glass-subtle"
+                value={lang}
+                onChange={(e) => handleLangChange(e.target.value as LangCode)}
+                aria-label="Response and voice language"
+                title="Switch response and voice language (KB stays verified in English)"
+              >
+                <option value="en">EN</option>
+                <option value="te">{"\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41"}</option>
+                <option value="hi">{"\u0939\u093f\u0928\u094d\u0926\u0940"}</option>
+              </select>
+
+              <InstallAppButton />
+
               <Link
                 href="/eval"
                 className="eval-nav-btn"
@@ -1207,6 +1273,8 @@ export default function HomePage() {
                       savedTipKeys={savedTipKeys}
                       onToggleSaveTip={toggleSaveTip}
                       onSaveAllTips={saveAllTips}
+                      lang={lang}
+                      autoTranslate={idx === messages.length - 1}
                     />
                   )
                 )}
@@ -1234,6 +1302,14 @@ export default function HomePage() {
               }}
             >
               <CameraButton disabled={loading} onCapture={handleImageCapture} />
+              <VoiceButton
+                lang={lang}
+                disabled={loading}
+                onTranscript={(spoken) => {
+                  setInput(spoken);
+                  handleSubmit(spoken);
+                }}
+              />
               <textarea
                 id="queryInput"
                 rows={1}
@@ -1487,6 +1563,8 @@ function BotMessage({
   savedTipKeys,
   onToggleSaveTip,
   onSaveAllTips,
+  lang,
+  autoTranslate,
 }: {
   data: ChatResponse;
   domain?: string;
@@ -1494,8 +1572,95 @@ function BotMessage({
   savedTipKeys: Set<string>;
   onToggleSaveTip: (item: Omit<SavedTip, "key" | "done" | "savedAt">) => void;
   onSaveAllTips: (items: Array<Omit<SavedTip, "key" | "done" | "savedAt">>) => void;
+  lang: LangCode;
+  autoTranslate: boolean;
 }) {
   const [copiedCard, setCopiedCard] = useState(false);
+  const [translated, setTranslated] = useState<{ answer: string; recommendations: string[] } | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+
+  const recsKey = (data.recommendations || []).join("||");
+  const cacheKey = lang !== "en" ? `${lang}:${data.answer}|${recsKey}` : "";
+
+  const requestTranslation = React.useCallback(async () => {
+    if (lang === "en" || !data.answer) return;
+    const hit = clientTranslationCache.get(cacheKey);
+    if (hit) {
+      setTranslated(hit);
+      setShowOriginal(false);
+      return;
+    }
+    setTranslating(true);
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "from_english",
+          target: lang,
+          answer: data.answer,
+          recommendations: data.recommendations || [],
+        }),
+      });
+      if (res.ok) {
+        const out = (await res.json()) as { answer: string; recommendations: string[] };
+        if (out.answer) {
+          clientTranslationCache.set(cacheKey, out);
+          setTranslated(out);
+          setShowOriginal(false);
+        }
+      }
+    } catch {
+      // leave English visible on error
+    } finally {
+      setTranslating(false);
+    }
+  }, [lang, cacheKey, data.answer, data.recommendations]);
+
+  useEffect(() => {
+    setTranslated(null);
+    setShowOriginal(false);
+    if (lang !== "en" && autoTranslate && !data.is_error && !data.is_greeting) {
+      void requestTranslation();
+    }
+  }, [lang, autoTranslate, data.is_error, data.is_greeting, requestTranslation]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const useTranslated = lang !== "en" && Boolean(translated) && !showOriginal;
+  const displayAnswer = useTranslated ? translated!.answer : data.answer;
+  const displayRecs = useTranslated
+    ? translated!.recommendations
+    : data.recommendations || [];
+
+  const handleSpeak = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const combined = [displayAnswer, ...displayRecs.slice(0, 4)].join(". ");
+      const u = new SpeechSynthesisUtterance(combined);
+      u.lang = useTranslated ? SPEECH_LOCALE[lang] : "en-IN";
+      u.onend = () => setSpeaking(false);
+      u.onerror = () => setSpeaking(false);
+      setSpeaking(true);
+      window.speechSynthesis.speak(u);
+    } catch {
+      setSpeaking(false);
+    }
+  };
   if (data.is_greeting) {
     return (
       <div className="message-row bot">
@@ -1561,7 +1726,40 @@ function BotMessage({
         {!isUnknown && data.did_you_mean && (
           <div className="did-you-mean">{data.did_you_mean}</div>
         )}
-        <p className="bot-answer">{data.answer}</p>
+        <p className="bot-answer">{displayAnswer}</p>
+        {!isError && (
+          <div className="msg-util-row">
+            <button
+              type="button"
+              className={`msg-util-btn${speaking ? " active" : ""}`}
+              onClick={handleSpeak}
+            >
+              {speaking ? "Stop audio" : "Listen"}
+            </button>
+            {lang !== "en" && (
+              <button
+                type="button"
+                className="msg-util-btn"
+                disabled={translating}
+                onClick={() => {
+                  if (translated) {
+                    setShowOriginal((v) => !v);
+                  } else {
+                    void requestTranslation();
+                  }
+                }}
+              >
+                {translating
+                  ? "Translating..."
+                  : translated
+                    ? showOriginal
+                      ? `Show ${LANG_LABELS[lang]}`
+                      : "Show English"
+                    : `Translate to ${LANG_LABELS[lang]}`}
+              </button>
+            )}
+          </div>
+        )}
 
         {isOutOfScope && (
           <div className="scope-try-row">
@@ -1639,9 +1837,10 @@ function BotMessage({
               <ul className="tips-list actionable">
                 {data.recommendations.map((tip, i) => {
                   const isSaved = savedTipKeys.has(tipKey(tip));
+                  const visibleTip = displayRecs[i] || tip;
                   return (
                     <li key={i} className="tip-row">
-                      <span className="tip-row-text">{tip}</span>
+                      <span className="tip-row-text">{visibleTip}</span>
                       <button
                         type="button"
                         className={`tip-save-btn${isSaved ? " saved" : ""}`}

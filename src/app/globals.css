@@ -2266,3 +2266,82 @@ body {
     grid-template-columns: 1fr 80px 30px;
   }
 }
+
+/* === Step 6: PWA Install, Voice Input, Read Aloud & Language Controls === */
+.lang-select {
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-strong);
+  background: rgba(255, 255, 255, 0.9);
+  color: #064e3b;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+.install-app-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(5, 150, 105, 0.35);
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.install-app-btn:hover {
+  background: #d1fae5;
+}
+.voice-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.85);
+  color: #065f46;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+.voice-btn:hover:not(:disabled) {
+  background: #d1fae5;
+}
+.voice-btn.listening {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.2);
+  animation: voicePulse 1s ease-in-out infinite;
+}
+@keyframes voicePulse {
+  0%, 100% { transform: scale(0.96); }
+  50% { transform: scale(1.06); }
+}
+.msg-util-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: -2px;
+}
+.msg-util-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  background: rgba(255, 255, 255, 0.82);
+  color: #047857;
+  font-size: 0.71rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.msg-util-btn:hover:not(:disabled),
+.msg-util-btn.active {
+  background: #d1fae5;
+  color: #065f46;
+}
+.msg-util-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

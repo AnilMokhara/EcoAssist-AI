@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Offline · EcoAssist AI</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+        background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+        color: #064e3b;
+        padding: 20px;
+      }
+      .card {
+        max-width: 420px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        border-radius: 18px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(6, 78, 59, 0.08);
+      }
+      h1 { margin: 0 0 8px; font-size: 1.25rem; }
+      p { margin: 0 0 16px; font-size: 0.92rem; line-height: 1.5; color: #047857; }
+      button {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #059669, #10b981);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>You&apos;re offline</h1>
+      <p>EcoAssist AI needs an internet connection to query Gemini and your verified knowledge base. Reconnect and try again.</p>
+      <button onclick="location.reload()">Try again</button>
+    </div>
+  </body>
+</html>
