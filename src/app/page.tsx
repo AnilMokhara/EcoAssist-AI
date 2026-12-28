@@ -59,7 +59,7 @@ interface ChatResponse {
   evidence?: RetrievalEvidence;
 }
 
-interface HistoryItem {
+interface LegacyHistoryItem {
   id: string;
   query: string;
   domain: string;
@@ -74,9 +74,20 @@ interface ChatMessage {
   domain?: string;
 }
 
+interface ConversationThread {
+  id: string;
+  title: string;
+  domain: string;
+  updatedAt: number;
+  messages: ChatMessage[];
+}
+
 const API_URL = "/api/chat";
 const VISION_URL = "/api/vision";
-const STORAGE_KEY = "ecoassist_chat_history_v1";
+const THREADS_STORAGE_KEY = "ecoassist_chat_threads_v2";
+const LEGACY_STORAGE_KEY = "ecoassist_chat_history_v1";
+const MAX_THREADS = 25;
+
 const GREETING_RE =
   /^(hi|hello|hey|hlo|yo|namaste|good\s+(morning|afternoon|evening)|help)[!.?\s]*$/i;
 
@@ -130,6 +141,119 @@ const normalizeText = (s: string) =>
     .replace(/\brain[\s-]+water\b/g, "rainwater");
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function isGreetingOnly(text: string): boolean {
+  return GREETING_RE.test(text.trim());
+}
+
+function pickThreadTitle(msgs: ChatMessage[], fallback: string): string {
+  const firstMeaningful = msgs.find(
+    (m) => m.role === "user" && m.text && !isGreetingOnly(m.text)
+  );
+  const raw = (firstMeaningful?.text || fallback || "New conversation").trim();
+  return raw.length > 80 ? `${raw.slice(0, 77)}...` : raw;
+}
+
+function countUserTurns(msgs: ChatMessage[]): number {
+  return msgs.filter((m) => m.role === "user").length;
+}
+
+function formatThreadTime(ts: number): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return "Just now";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) return `${diffDay}d ago`;
+  return new Date(ts).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function sanitizeMessagesForStorage(msgs: ChatMessage[]): ChatMessage[] {
+  return msgs.map((m) => {
+    if (!m.imageUrl) return m;
+    const copy: ChatMessage = { ...m };
+    delete copy.imageUrl;
+    return copy;
+  });
+}
+
+function persistThreadsToStorage(list: ConversationThread[]): void {
+  const slim = list.slice(0, MAX_THREADS).map((t) => ({
+    ...t,
+    messages: sanitizeMessagesForStorage(t.messages),
+  }));
+
+  try {
+    localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(slim));
+  } catch {
+    // Fallback if browser storage quota is tight: save fewer recent threads
+    try {
+      localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(slim.slice(0, 10)));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+}
+
+function loadThreadsFromStorage(): ConversationThread[] {
+  try {
+    const rawV2 = localStorage.getItem(THREADS_STORAGE_KEY);
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (t): t is ConversationThread =>
+            Boolean(t) &&
+            typeof t.id === "string" &&
+            typeof t.title === "string" &&
+            Array.isArray(t.messages)
+        );
+      }
+    }
+
+    // One-time migration from v1 single-turn history
+    const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (rawV1) {
+      const parsed = JSON.parse(rawV1) as LegacyHistoryItem[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const migrated: ConversationThread[] = parsed
+          .slice(0, MAX_THREADS)
+          .map((item, idx) => {
+            const known = item.response?.is_known !== false;
+            const savedDomain = known
+              ? item.response?.detected_domain ||
+                (item.domain !== "General" ? item.domain : "")
+              : "";
+            const ts = Number(item.id);
+            return {
+              id: item.id || `legacy-${idx}`,
+              title: (item.query || "Saved chat").slice(0, 80),
+              domain: savedDomain || "General",
+              updatedAt: Number.isFinite(ts) && ts > 0 ? ts : Date.now() - idx * 60000,
+              messages: [
+                { role: "user", text: item.query },
+                {
+                  role: "bot",
+                  data: item.response,
+                  domain: savedDomain || undefined,
+                },
+              ],
+            };
+          });
+        persistThreadsToStorage(migrated);
+        return migrated;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return [];
+}
 
 function extractSourceIds(data?: ChatResponse): string[] {
   if (!data) return [];
@@ -368,48 +492,124 @@ const ShieldIcon = () => (
   </svg>
 );
 
+function PipelineLoader({ mode }: { mode: "chat" | "vision" }) {
+  const [stage, setStage] = useState(0);
+
+  const steps =
+    mode === "vision"
+      ? [
+          "Scanning image with EcoScan",
+          "Matching item to verified KB",
+          "Preparing tips & SDG tags",
+        ]
+      : [
+          "Checking verified knowledge base",
+          "Checking UN SDGs & guardrails",
+          "Writing grounded summary",
+        ];
+
+  useEffect(() => {
+    const t1 = window.setTimeout(() => setStage(1), 480);
+    const t2 = window.setTimeout(() => setStage(2), 1150);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, []);
+
+  return (
+    <div className="pipeline-loader" aria-live="polite">
+      {steps.map((label, idx) => {
+        const state = idx < stage ? "done" : idx === stage ? "active" : "pending";
+        return (
+          <div key={label} className={`pipeline-step ${state}`}>
+            <span className="pipeline-marker" aria-hidden="true">
+              {state === "done" ? "\u2713" : ""}
+            </span>
+            <span>{label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function HomePage() {
-  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [threads, setThreads] = useState<ConversationThread[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingMode, setLoadingMode] = useState<"chat" | "vision">("chat");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedConcern, setSelectedConcern] = useState<"Auto" | Concern>("Auto");
   const [domainBadge, setDomainBadge] = useState("Auto-detecting domain");
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const activeThreadIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setHistory(JSON.parse(saved));
-    } catch {
-      // ignore storage errors
-    }
+    activeThreadIdRef.current = activeId;
+  }, [activeId]);
+
+  useEffect(() => {
+    setThreads(loadThreadsFromStorage());
   }, []);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, loading]);
 
-  const appendHistory = (entry: HistoryItem) => {
-    setActiveId(entry.id);
-    setHistory((prev) => {
-      const trimmed = [entry, ...prev].slice(0, 30);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
-      } catch {
-        // ignore storage quota errors
-      }
-      return trimmed;
+  const upsertThread = (
+    threadId: string,
+    fallbackTitle: string,
+    domain: string,
+    threadMessages: ChatMessage[]
+  ) => {
+    setThreads((prev) => {
+      const existing = prev.find((t) => t.id === threadId);
+      const updated: ConversationThread = {
+        id: threadId,
+        title: pickThreadTitle(threadMessages, existing?.title || fallbackTitle),
+        domain: domain || existing?.domain || "General",
+        updatedAt: Date.now(),
+        messages: threadMessages,
+      };
+      const next = [updated, ...prev.filter((t) => t.id !== threadId)].slice(
+        0,
+        MAX_THREADS
+      );
+      persistThreadsToStorage(next);
+      return next;
     });
+  };
+
+  const badgeForThread = (threadMessages: ChatMessage[], fallbackDomain: string) => {
+    for (let i = threadMessages.length - 1; i >= 0; i--) {
+      const m = threadMessages[i];
+      if (m.role !== "bot" || !m.data || m.data.is_greeting || m.data.is_error) {
+        continue;
+      }
+      if (m.data.is_known === false) return "Sustainability scope";
+      const d = m.data.detected_domain || m.domain || "";
+      if (d) return `Detected: ${d}`;
+    }
+    return fallbackDomain && fallbackDomain !== "General"
+      ? `Detected: ${fallbackDomain}`
+      : "Auto-detecting domain";
   };
 
   const handleConcernChange = (val: "Auto" | Concern) => {
     setSelectedConcern(val);
     if (val === "Auto") {
       const guessed = input.trim().length > 2 ? detectDomain(input) : null;
-      setDomainBadge(guessed ? `Detected: ${guessed}` : "Auto-detecting domain");
+      const activeCtx = buildConversationContext(messages);
+      setDomainBadge(
+        guessed
+          ? `Detected: ${guessed}`
+          : activeCtx.last_domain
+            ? `Continuing: ${activeCtx.last_domain}`
+            : "Auto-detecting domain"
+      );
     } else {
       setDomainBadge(`Selected: ${val}`);
     }
@@ -419,11 +619,14 @@ export default function HomePage() {
     const query = rawQuery.trim();
     if (!query || loading) return;
 
-    if (GREETING_RE.test(query)) {
-      setInput("");
-      if (selectedConcern === "Auto") setDomainBadge("Auto-detecting domain");
-      setMessages((prev) => [
-        ...prev,
+    const baseMessages = messages;
+    const threadId = activeId ?? Date.now().toString();
+    setActiveId(threadId);
+    activeThreadIdRef.current = threadId;
+
+    if (isGreetingOnly(query)) {
+      const nextMessages: ChatMessage[] = [
+        ...baseMessages,
         { role: "user", text: query },
         {
           role: "bot",
@@ -434,14 +637,24 @@ export default function HomePage() {
               "Hi! Ask me about water conservation, electricity savings, waste management, recycling, or climate change \u2014 or tap the camera icon to scan an item with EcoScan.",
           },
         },
-      ]);
+      ];
+      setInput("");
+      if (selectedConcern === "Auto") {
+        setDomainBadge(badgeForThread(nextMessages, ""));
+      }
+      setMessages(nextMessages);
+      upsertThread(threadId, "New conversation", "General", nextMessages);
       return;
     }
 
-    const ctx = buildConversationContext(messages);
+    const ctx = buildConversationContext(baseMessages);
     const isAuto = selectedConcern === "Auto";
     const clientGuess = isAuto ? detectDomain(query) : selectedConcern;
     const requestConcern: Concern = clientGuess ?? CONCERNS[0];
+    const pendingMessages: ChatMessage[] = [
+      ...baseMessages,
+      { role: "user", text: query },
+    ];
 
     setDomainBadge(
       isAuto
@@ -453,7 +666,14 @@ export default function HomePage() {
         : `Selected: ${selectedConcern}`
     );
     setInput("");
-    setMessages((prev) => [...prev, { role: "user", text: query }]);
+    setMessages(pendingMessages);
+    upsertThread(
+      threadId,
+      query,
+      clientGuess || ctx.last_domain || "General",
+      pendingMessages
+    );
+    setLoadingMode("chat");
     setLoading(true);
 
     try {
@@ -477,30 +697,31 @@ export default function HomePage() {
           ? ""
           : data.detected_domain || clientGuess || ctx.last_domain || "";
 
-      setDomainBadge(
-        data.is_known === false
-          ? "Sustainability scope"
-          : resolvedDomain
-            ? `${isAuto ? "Detected" : "Selected"}: ${resolvedDomain}`
-            : "Auto-detecting domain"
+      const finalMessages: ChatMessage[] = [
+        ...pendingMessages,
+        { role: "bot", data, domain: resolvedDomain || undefined },
+      ];
+
+      upsertThread(
+        threadId,
+        query,
+        resolvedDomain || ctx.last_domain || "General",
+        finalMessages
       );
 
-      setMessages((prev) => [
-        ...prev,
-        { role: "bot", data, domain: resolvedDomain || undefined },
-      ]);
-      appendHistory({
-        id: Date.now().toString(),
-        query,
-        domain: resolvedDomain || "General",
-        response: data,
-      });
+      if (activeThreadIdRef.current === threadId) {
+        setDomainBadge(
+          data.is_known === false
+            ? "Sustainability scope"
+            : resolvedDomain
+              ? `${isAuto ? "Detected" : "Selected"}: ${resolvedDomain}`
+              : "Auto-detecting domain"
+        );
+        setMessages(finalMessages);
+      }
     } catch {
-      setDomainBadge(
-        isAuto ? "Auto-detecting domain" : `Selected: ${selectedConcern}`
-      );
-      setMessages((prev) => [
-        ...prev,
+      const finalMessages: ChatMessage[] = [
+        ...pendingMessages,
         {
           role: "bot",
           data: {
@@ -511,7 +732,14 @@ export default function HomePage() {
             is_error: true,
           },
         },
-      ]);
+      ];
+      upsertThread(threadId, query, ctx.last_domain || "General", finalMessages);
+      if (activeThreadIdRef.current === threadId) {
+        setDomainBadge(
+          isAuto ? "Auto-detecting domain" : `Selected: ${selectedConcern}`
+        );
+        setMessages(finalMessages);
+      }
     } finally {
       setLoading(false);
     }
@@ -523,10 +751,17 @@ export default function HomePage() {
     previewUrl: string
   ) => {
     if (loading) return;
+
+    const baseMessages = messages;
+    const threadId = activeId ?? Date.now().toString();
+    setActiveId(threadId);
+    activeThreadIdRef.current = threadId;
+
+    setLoadingMode("vision");
     setLoading(true);
     setDomainBadge("Scanning image...");
-    setMessages((prev) => [
-      ...prev,
+    setMessages([
+      ...baseMessages,
       {
         role: "user",
         text: "EcoScan: analyzing captured item...",
@@ -555,31 +790,25 @@ export default function HomePage() {
         ? `EcoScan: ${data.detected_item}`
         : "EcoScan photo";
 
-      setDomainBadge(
-        data.is_known === false
-          ? "Sustainability scope"
-          : `Detected: ${detectedDomain}`
-      );
-      setMessages((prev) => [
-        ...prev.slice(0, -1),
+      const finalMessages: ChatMessage[] = [
+        ...baseMessages,
         { role: "user", text: label, imageUrl: previewUrl },
         { role: "bot", data, domain: detectedDomain || undefined },
-      ]);
+      ];
 
-      appendHistory({
-        id: Date.now().toString(),
-        query: label,
-        domain: detectedDomain || "General",
-        response: data,
-      });
+      upsertThread(threadId, label, detectedDomain || "General", finalMessages);
+
+      if (activeThreadIdRef.current === threadId) {
+        setDomainBadge(
+          data.is_known === false
+            ? "Sustainability scope"
+            : `Detected: ${detectedDomain}`
+        );
+        setMessages(finalMessages);
+      }
     } catch {
-      setDomainBadge(
-        selectedConcern === "Auto"
-          ? "Auto-detecting domain"
-          : `Selected: ${selectedConcern}`
-      );
-      setMessages((prev) => [
-        ...prev.slice(0, -1),
+      const finalMessages: ChatMessage[] = [
+        ...baseMessages,
         { role: "user", text: "EcoScan photo", imageUrl: previewUrl },
         {
           role: "bot",
@@ -591,35 +820,33 @@ export default function HomePage() {
               "Unable to analyze the image right now. Please try again with a clearer photo.",
           },
         },
-      ]);
+      ];
+      upsertThread(threadId, "EcoScan photo", "General", finalMessages);
+
+      if (activeThreadIdRef.current === threadId) {
+        setDomainBadge(
+          selectedConcern === "Auto"
+            ? "Auto-detecting domain"
+            : `Selected: ${selectedConcern}`
+        );
+        setMessages(finalMessages);
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const openHistoryItem = (item: HistoryItem) => {
-    setActiveId(item.id);
-    const known = item.response?.is_known !== false;
-    const savedDomain = known
-      ? item.response?.detected_domain ||
-        (item.domain !== "General" ? item.domain : "")
-      : "";
-    setDomainBadge(
-      known && savedDomain
-        ? `Detected: ${savedDomain}`
-        : known
-          ? "Auto-detecting domain"
-          : "Sustainability scope"
-    );
-    setMessages([
-      { role: "user", text: item.query },
-      { role: "bot", data: item.response, domain: savedDomain || undefined },
-    ]);
+  const openThread = (thread: ConversationThread) => {
+    setActiveId(thread.id);
+    activeThreadIdRef.current = thread.id;
+    setMessages(thread.messages);
+    setDomainBadge(badgeForThread(thread.messages, thread.domain));
     setSidebarOpen(false);
   };
 
   const startNewChat = () => {
     setActiveId(null);
+    activeThreadIdRef.current = null;
     setMessages([]);
     setDomainBadge(
       selectedConcern === "Auto"
@@ -630,10 +857,23 @@ export default function HomePage() {
     setSidebarOpen(false);
   };
 
+  const deleteThread = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setThreads((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      persistThreadsToStorage(next);
+      return next;
+    });
+    if (activeThreadIdRef.current === id) {
+      startNewChat();
+    }
+  };
+
   const clearAllHistory = () => {
-    setHistory([]);
+    setThreads([]);
     try {
-      localStorage.setItem(STORAGE_KEY, "[]");
+      localStorage.removeItem(THREADS_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
       // ignore
     }
@@ -671,29 +911,52 @@ export default function HomePage() {
 
           <div className="history-section">
             <div className="history-header">
-              <span>Recent</span>
+              <span>Conversations</span>
               <button
                 className="clear-history-btn"
                 onClick={clearAllHistory}
-                title="Clear history"
+                title="Clear all conversations"
               >
                 Clear
               </button>
             </div>
             <div className="history-list">
-              {history.length === 0 ? (
+              {threads.length === 0 ? (
                 <p className="empty-history">No conversations yet.</p>
               ) : (
-                history.map((item) => (
-                  <button
-                    key={item.id}
-                    className={`history-item${item.id === activeId ? " active" : ""}`}
-                    onClick={() => openHistoryItem(item)}
-                    title={`${item.query} (${item.domain})`}
-                  >
-                    {item.query}
-                  </button>
-                ))
+                threads.map((thread) => {
+                  const turns = countUserTurns(thread.messages);
+                  return (
+                    <div
+                      key={thread.id}
+                      className={`history-item-wrap${thread.id === activeId ? " active" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className="history-item-btn"
+                        onClick={() => openThread(thread)}
+                        title={`${thread.title} (${thread.domain})`}
+                      >
+                        <span className="history-item-title">{thread.title}</span>
+                        <span className="history-item-meta">
+                          {thread.domain !== "General" ? `${thread.domain} \u00b7 ` : ""}
+                          {turns} {turns === 1 ? "turn" : "turns"}
+                          {" \u00b7 "}
+                          {formatThreadTime(thread.updatedAt)}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="history-delete-btn"
+                        onClick={(e) => deleteThread(thread.id, e)}
+                        aria-label={`Delete conversation ${thread.title}`}
+                        title="Delete conversation"
+                      >
+                        {"\u00d7"}
+                      </button>
+                    </div>
+                  );
+                })
               )}
             </div>
           </div>
@@ -812,11 +1075,7 @@ export default function HomePage() {
                       <LeafIcon size={18} />
                     </div>
                     <div className="bot-card glass">
-                      <div className="typing-dots">
-                        <span />
-                        <span />
-                        <span />
-                      </div>
+                      <PipelineLoader mode={loadingMode} />
                     </div>
                   </div>
                 )}

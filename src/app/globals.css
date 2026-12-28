@@ -1195,3 +1195,129 @@ body {
   font-size: 0.75rem;
   color: var(--text-secondary);
 }
+
+/* === Step 2: Multi-Turn Sidebar Threads & Pipeline Loader === */
+.history-item-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  padding: 2px 4px 2px 2px;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.history-item-wrap:hover,
+.history-item-wrap.active {
+  background: #d1fae5;
+  border-color: rgba(16, 185, 129, 0.25);
+}
+.history-item-btn {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 7px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-primary);
+}
+.history-item-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.history-item-meta {
+  font-size: 0.69rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.history-delete-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.history-item-wrap:hover .history-delete-btn,
+.history-item-wrap:focus-within .history-delete-btn {
+  opacity: 1;
+}
+.history-delete-btn:hover {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+@media (hover: none), (max-width: 768px) {
+  .history-delete-btn {
+    opacity: 0.85;
+  }
+}
+
+.pipeline-loader {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 2px 0;
+}
+.pipeline-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+.pipeline-step.done {
+  color: #047857;
+  font-weight: 600;
+}
+.pipeline-step.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.pipeline-step.pending {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+.pipeline-marker {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.pipeline-step.done .pipeline-marker {
+  background: #d1fae5;
+  color: #065f46;
+}
+.pipeline-step.active .pipeline-marker {
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+  animation: pipelinePulse 1s ease-in-out infinite;
+}
+.pipeline-step.pending .pipeline-marker {
+  border: 1.5px solid rgba(75, 127, 107, 0.35);
+}
+@keyframes pipelinePulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.85; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
