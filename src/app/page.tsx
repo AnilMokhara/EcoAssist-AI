@@ -12,7 +12,7 @@ import {
 } from "@/lib/contracts";
 import mockResponse from "@/mocks/response.json";
 
-const USE_MOCK = true; // Set to false at 2:30 when /api/chat is live
+const USE_MOCK = false; // Set to false at 2:30 when /api/chat is live
 
 export default function Home() {
   const [concern, setConcern] = useState<Concern>(CONCERNS[0]);
