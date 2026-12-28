@@ -15,6 +15,7 @@ interface ChatResponse {
   status?: string;
   detected_item?: string;
   detected_domain?: string;
+  did_you_mean?: string;
   is_greeting?: boolean;
 }
 
@@ -39,46 +40,122 @@ const STORAGE_KEY = "ecoassist_chat_history_v1";
 const GREETING_RE =
   /^(hi|hello|hey|hlo|yo|namaste|good\s+(morning|afternoon|evening)|help)[!.?\s]*$/i;
 
+const CLIENT_STOP = new Set(
+  "a an the is are to of in on for and or how what why when where can do does i my me we our you your it this that with at from should way some any about tell please help save reduce use using fix stop suggest give tip tips advice".split(
+    " "
+  )
+);
+
 const DOMAIN_KEYWORDS: Record<Concern, string[]> = {
   "Water Conservation": [
-    "water", "tap", "leak", "leaking", "leeking", "faucet", "drip", "shower",
-    "bath", "bucket", "rainwater", "harvest", "groundwater", "laundry",
-    "washing machine", "irrigation", "garden", "greywater", "aerator", "flush",
+    "water", "tap", "taps", "leak", "leaking", "faucet", "drip", "shower",
+    "bath", "bucket", "rainwater", "harvest", "harvesting", "groundwater",
+    "laundry", "washing machine", "irrigation", "garden", "greywater",
+    "aerator", "flush", "pipes", "sdg 6",
   ],
   "Electricity Savings": [
-    "electricity", "electric", "power", "bill", "energy", "led", "bulb",
-    "light", "standby", "charger", "plug", "ac", "air conditioner", "cooling",
-    "fan", "ceiling fan", "fridge", "refrigerator", "solar", "rooftop", "bee", "star",
+    "electricity", "electric", "power", "bill", "energy", "led", "bulb", "bulbs",
+    "light", "lights", "standby", "charger", "plug", "ac", "air conditioner",
+    "cooling", "fan", "ceiling fan", "fridge", "refrigerator", "solar",
+    "rooftop", "bee", "inverter", "sdg 7", "sdg 9",
   ],
   "Waste Management": [
     "waste", "garbage", "trash", "bin", "segregation", "wet waste", "dry waste",
-    "compost", "composting", "kitchen waste", "food waste", "e-waste", "electronic",
-    "hazardous", "paint", "chemical", "medicine", "burn", "smoke", "single-use", "straw",
+    "compost", "composting", "kitchen waste", "food waste", "e-waste",
+    "electronic", "phone", "phones", "hazardous", "paint", "chemical",
+    "medicine", "burn", "smoke", "single-use", "straw", "sdg 11",
   ],
   Recycling: [
-    "recycle", "recycling", "plastic", "pet", "hdpe", "paper", "cardboard",
-    "box", "glass", "jar", "metal", "aluminum", "can", "tin", "battery",
-    "batteries", "upcycle", "reuse", "rinse", "donate",
+    "recycle", "recycling", "plastic", "bottle", "bottles", "pet", "hdpe",
+    "paper", "cardboard", "box", "glass", "jar", "metal", "aluminum", "can",
+    "tin", "battery", "batteries", "upcycle", "reuse", "rinse", "donate",
+    "sdg 12", "sdg 14",
   ],
   "Climate Change": [
     "climate", "climate change", "global warming", "co2", "carbon", "footprint",
-    "greenhouse", "emissions", "fossil", "heatwave", "flood", "drought", "sea level",
-    "public transport", "bus", "train", "metro", "carpool", "tree", "trees", "renewable",
+    "greenhouse", "emissions", "fossil", "heatwave", "flood", "drought",
+    "sea level", "public transport", "bus", "train", "metro", "carpool",
+    "tree", "trees", "renewable", "sdg 1", "sdg 2", "sdg 3", "sdg 4", "sdg 5",
+    "sdg 8", "sdg 10", "sdg 13", "sdg 15", "sdg 16", "sdg 17",
   ],
 };
 
-function detectDomain(query: string): Concern {
-  const q = query.toLowerCase();
-  let bestDomain: Concern = "Water Conservation";
+const normalizeText = (s: string) =>
+  s.toLowerCase().replace(/\bsdg(\d+)\b/g, "sdg $1");
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function damerauDist(a: string, b: string): number {
+  const la = a.length;
+  const lb = b.length;
+  const dp: number[][] = Array.from({ length: la + 1 }, () =>
+    new Array<number>(lb + 1).fill(0)
+  );
+  for (let i = 0; i <= la; i++) dp[i][0] = i;
+  for (let j = 0; j <= lb; j++) dp[0][j] = j;
+  for (let i = 1; i <= la; i++) {
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (
+        i > 1 &&
+        j > 1 &&
+        a[i - 1] === b[j - 2] &&
+        a[i - 2] === b[j - 1]
+      ) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return dp[la][lb];
+}
+
+function detectDomain(query: string): Concern | null {
+  const q = normalizeText(query);
+  if (!q.trim()) return null;
+
+  const words = (q.match(/[a-z0-9]+/g) ?? []).filter(
+    (w) => !CLIENT_STOP.has(w)
+  );
+
+  let bestDomain: Concern | null = null;
   let bestScore = 0;
 
-  for (const [domain, words] of Object.entries(DOMAIN_KEYWORDS) as Array<
+  for (const [domain, entries] of Object.entries(DOMAIN_KEYWORDS) as Array<
     [Concern, string[]]
   >) {
     let score = 0;
-    for (const word of words) {
-      if (q.includes(word)) {
-        score += word.includes(" ") ? 2 : 1;
+    for (const kw of entries) {
+      if (kw.includes(" ") || kw.includes("-")) {
+        if (new RegExp(`\\b${escapeRegex(kw)}\\b`, "i").test(q)) {
+          score += 2;
+        }
+        continue;
+      }
+      if (words.includes(kw)) {
+        score += 1;
+        continue;
+      }
+      // Fuzzy match single words (catches "electrycity", "tapos", "watar", "climat", etc.)
+      if (kw.length >= 4) {
+        for (const w of words) {
+          const minLen = Math.min(w.length, kw.length);
+          const maxLen = Math.max(w.length, kw.length);
+          if (minLen < 4 || maxLen - minLen > 2) continue;
+          const limit = maxLen >= 7 && minLen >= 5 ? 2 : 1;
+          const d = damerauDist(w, kw);
+          const firstOk =
+            w[0] === kw[0] ||
+            (w.length > 1 && kw.length > 1 && w[0] === kw[1] && w[1] === kw[0]);
+          if (d > 0 && d <= limit && (firstOk || (maxLen >= 7 && d === 1))) {
+            score += 0.85;
+            break;
+          }
+        }
       }
     }
     if (score > bestScore) {
@@ -86,7 +163,7 @@ function detectDomain(query: string): Concern {
       bestDomain = domain;
     }
   }
-  return bestDomain;
+  return bestScore > 0 ? bestDomain : null;
 }
 
 const SUGGESTIONS = [
@@ -195,11 +272,8 @@ export default function HomePage() {
   const handleConcernChange = (val: "Auto" | Concern) => {
     setSelectedConcern(val);
     if (val === "Auto") {
-      setDomainBadge(
-        input.trim().length > 2
-          ? `Detected: ${detectDomain(input)}`
-          : "Auto-detecting domain"
-      );
+      const guessed = input.trim().length > 2 ? detectDomain(input) : null;
+      setDomainBadge(guessed ? `Detected: ${guessed}` : "Auto-detecting domain");
     } else {
       setDomainBadge(`Selected: ${val}`);
     }
@@ -211,6 +285,7 @@ export default function HomePage() {
 
     if (GREETING_RE.test(query)) {
       setInput("");
+      if (selectedConcern === "Auto") setDomainBadge("Auto-detecting domain");
       setMessages((prev) => [
         ...prev,
         { role: "user", text: query },
@@ -227,13 +302,16 @@ export default function HomePage() {
       return;
     }
 
-    const concern: Concern =
-      selectedConcern === "Auto" ? detectDomain(query) : selectedConcern;
+    const isAuto = selectedConcern === "Auto";
+    const clientGuess = isAuto ? detectDomain(query) : selectedConcern;
+    const requestConcern: Concern = clientGuess ?? CONCERNS[0];
 
     setDomainBadge(
-      selectedConcern === "Auto"
-        ? `Detected: ${concern}`
-        : `Selected: ${concern}`
+      isAuto
+        ? clientGuess
+          ? `Detected: ${clientGuess}`
+          : "Checking knowledge base..."
+        : `Selected: ${selectedConcern}`
     );
     setInput("");
     setMessages((prev) => [...prev, { role: "user", text: query }]);
@@ -243,24 +321,46 @@ export default function HomePage() {
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, concern }),
+        body: JSON.stringify({
+          query,
+          concern: requestConcern,
+          auto_detect: isAuto,
+        }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: ChatResponse = await res.json();
 
-      setMessages((prev) => [...prev, { role: "bot", data, domain: concern }]);
+      const resolvedDomain =
+        data.is_known === false
+          ? ""
+          : data.detected_domain || clientGuess || "";
+
+      setDomainBadge(
+        data.is_known === false
+          ? "Outside knowledge base"
+          : resolvedDomain
+            ? `${isAuto ? "Detected" : "Selected"}: ${resolvedDomain}`
+            : "Auto-detecting domain"
+      );
+
+      setMessages((prev) => [
+        ...prev,
+        { role: "bot", data, domain: resolvedDomain || undefined },
+      ]);
       appendHistory({
         id: Date.now().toString(),
         query,
-        domain: concern,
+        domain: resolvedDomain || "General",
         response: data,
       });
     } catch {
+      setDomainBadge(
+        isAuto ? "Auto-detecting domain" : `Selected: ${selectedConcern}`
+      );
       setMessages((prev) => [
         ...prev,
         {
           role: "bot",
-          domain: concern,
           data: {
             answer:
               "Unable to reach the EcoAssist AI backend right now. Please try again shortly.",
@@ -304,22 +404,29 @@ export default function HomePage() {
       const data: ChatResponse = await res.json();
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      const detectedDomain = data.detected_domain || "Sustainability Scan";
+      const detectedDomain =
+        data.is_known === false
+          ? ""
+          : data.detected_domain || "Sustainability Scan";
       const label = data.detected_item
         ? `EcoScan: ${data.detected_item}`
         : "EcoScan photo";
 
-      setDomainBadge(`Detected: ${detectedDomain}`);
+      setDomainBadge(
+        data.is_known === false
+          ? "Outside knowledge base"
+          : `Detected: ${detectedDomain}`
+      );
       setMessages((prev) => [
         ...prev.slice(0, -1),
         { role: "user", text: label, imageUrl: previewUrl },
-        { role: "bot", data, domain: detectedDomain },
+        { role: "bot", data, domain: detectedDomain || undefined },
       ]);
 
       appendHistory({
         id: Date.now().toString(),
         query: label,
-        domain: detectedDomain,
+        domain: detectedDomain || "General",
         response: data,
       });
     } catch {
@@ -348,10 +455,21 @@ export default function HomePage() {
 
   const openHistoryItem = (item: HistoryItem) => {
     setActiveId(item.id);
-    setDomainBadge(`Detected: ${item.domain}`);
+    const known = item.response?.is_known !== false;
+    const savedDomain = known
+      ? item.response?.detected_domain ||
+        (item.domain !== "General" ? item.domain : "")
+      : "";
+    setDomainBadge(
+      known && savedDomain
+        ? `Detected: ${savedDomain}`
+        : known
+          ? "Auto-detecting domain"
+          : "Outside knowledge base"
+    );
     setMessages([
       { role: "user", text: item.query },
-      { role: "bot", data: item.response, domain: item.domain },
+      { role: "bot", data: item.response, domain: savedDomain || undefined },
     ]);
     setSidebarOpen(false);
   };
@@ -581,11 +699,11 @@ export default function HomePage() {
                   const val = e.target.value;
                   setInput(val);
                   if (selectedConcern === "Auto") {
-                    if (val.trim().length > 2) {
-                      setDomainBadge(`Detected: ${detectDomain(val)}`);
-                    } else if (messages.length === 0) {
-                      setDomainBadge("Auto-detecting domain");
-                    }
+                    const guessed =
+                      val.trim().length > 2 ? detectDomain(val) : null;
+                    setDomainBadge(
+                      guessed ? `Detected: ${guessed}` : "Auto-detecting domain"
+                    );
                   }
                 }}
                 onKeyDown={(e) => {
@@ -673,6 +791,9 @@ function BotMessage({
       <div className={`bot-card glass${isUnknown ? " unknown" : ""}`}>
         {!isUnknown && domain && (
           <span className="detected-pill">{domain}</span>
+        )}
+        {!isUnknown && data.did_you_mean && (
+          <div className="did-you-mean">{data.did_you_mean}</div>
         )}
         <p className="bot-answer">{data.answer}</p>
 

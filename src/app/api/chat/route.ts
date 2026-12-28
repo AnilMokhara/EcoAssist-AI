@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
-import { retrieve } from "@/lib/retriever";
+import { retrieve, type Correction } from "@/lib/retriever";
 import {
   CONCERNS,
   SDG_NAMES,
@@ -8,6 +8,7 @@ import {
   MAX_QUERY_LENGTH,
   type ChatRequest,
   type ChatResponse,
+  type Concern,
 } from "@/lib/contracts";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -20,9 +21,22 @@ const UNKNOWN: ChatResponse = {
   sources: [],
 };
 
+function buildDidYouMean(corrections: Correction[]): string | undefined {
+  if (!corrections.length) return undefined;
+  if (corrections.length === 1) {
+    const c = corrections[0];
+    return `I think your question is about "${c.to}" (corrected "${c.from}" to "${c.to}").`;
+  }
+  const parts = corrections.map((c) => `"${c.from}" to "${c.to}"`).join(", ");
+  return `I think you meant: ${parts}.`;
+}
+
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => null)) as ChatRequest | null;
+  const body = (await req.json().catch(() => null)) as
+    | (ChatRequest & { auto_detect?: boolean })
+    | null;
   const query = typeof body?.query === "string" ? body.query.trim() : "";
+  const autoDetect = body?.auto_detect === true;
 
   if (
     !body ||
@@ -33,7 +47,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const { matches, inConcern } = retrieve(query, body.concern);
+  const { matches, inConcern, corrections, correctedQuery } = retrieve(
+    query,
+    body.concern,
+    autoDetect
+  );
   if (!matches.length) return NextResponse.json(UNKNOWN); // Guardrail 1
 
   let answer = matches[0].content; // Safe fallback if Gemini fails
@@ -48,7 +66,7 @@ export async function POST(req: Request) {
           content: m.content,
           tips: m.practical_tips,
         })),
-        question: query,
+        question: correctedQuery,
       }),
       config: {
         systemInstruction:
@@ -68,9 +86,8 @@ export async function POST(req: Request) {
     console.error("Gemini failed, returning knowledge base text", err);
   }
 
-  // Always show matched topic tips first; include 1 tip from the selected concern if different.
   const tips =
-    inConcern && inConcern.id !== matches[0].id
+    !autoDetect && inConcern && inConcern.id !== matches[0].id
       ? [
           ...matches[0].practical_tips.slice(0, 3),
           ...inConcern.practical_tips.slice(0, 1),
@@ -78,13 +95,20 @@ export async function POST(req: Request) {
       : [...matches[0].practical_tips];
 
   const codes = [...new Set(matches[0].sdg_codes)];
+  const did_you_mean = buildDidYouMean(corrections);
 
-  const response: ChatResponse = {
+  const response: ChatResponse & {
+    detected_domain: Concern;
+    corrections?: Correction[];
+    did_you_mean?: string;
+  } = {
     is_known: true,
     answer,
     recommendations: [...new Set(tips)].slice(0, 4),
     sdg_tags: codes.map((code) => ({ code, name: SDG_NAMES[code] })),
     sources: matches.map((m) => `${m.topic} (${m.id})`),
+    detected_domain: matches[0].category,
+    ...(corrections.length ? { corrections, did_you_mean } : {}),
   };
 
   return NextResponse.json(response);
