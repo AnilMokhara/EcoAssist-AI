@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import CameraButton from "@/components/CameraButton";
 import EcoPlanModal, { type SavedTip } from "@/components/EcoPlanModal";
 import { CONCERNS, type Concern } from "@/lib/contracts";
@@ -1130,6 +1131,14 @@ export default function HomePage() {
               <div className="auto-domain-indicator glass-subtle">
                 <span>{domainBadge}</span>
               </div>
+
+              <Link
+                href="/eval"
+                className="eval-nav-btn"
+                title="Open Evaluation & KB Coverage Dashboard"
+              >
+                Insights
+              </Link>
 
               <button
                 type="button"
