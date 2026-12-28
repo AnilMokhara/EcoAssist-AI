@@ -1,0 +1,17 @@
+{
+  "is_known": true,
+  "answer": "A dripping tap wastes water. Replace the worn washer.",
+  "recommendations": [
+    "Check taps monthly",
+    "Replace worn washers"
+  ],
+  "sdg_tags": [
+    {
+      "code": "SDG6",
+      "name": "Clean Water and Sanitation"
+    }
+  ],
+  "sources": [
+    "Fixing leaking taps (water-01)"
+  ]
+}
