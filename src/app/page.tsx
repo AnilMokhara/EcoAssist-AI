@@ -12,6 +12,7 @@ interface ChatResponse {
   sources?: Array<string | { title?: string; name?: string; topic?: string }>;
   is_known?: boolean;
   is_unknown?: boolean;
+  is_error?: boolean;
   status?: string;
   detected_item?: string;
   detected_domain?: string;
@@ -140,7 +141,6 @@ function detectDomain(query: string): Concern | null {
         score += 1;
         continue;
       }
-      // Fuzzy match single words (catches "electrycity", "tapos", "watar", "climat", etc.)
       if (kw.length >= 4) {
         for (const w of words) {
           const minLen = Math.min(w.length, kw.length);
@@ -171,6 +171,12 @@ const SUGGESTIONS = [
   { text: "How can I lower my electricity bill?", cls: "energy" },
   { text: "How do I compost kitchen waste?", cls: "waste" },
   { text: "What causes climate change?", cls: "climate" },
+];
+
+const SCOPE_SUGGESTIONS = [
+  "How do I save electricity?",
+  "How do I fix a leaking tap?",
+  "How do I compost kitchen waste?",
 ];
 
 const LeafIcon = ({ size = 18 }: { size?: number }) => (
@@ -295,7 +301,7 @@ export default function HomePage() {
             is_known: true,
             is_greeting: true,
             answer:
-              "Hi! Ask me about water conservation, electricity savings, waste management, recycling, or climate change — or tap the camera icon to scan an item with EcoScan.",
+              "Hi! Ask me about water conservation, electricity savings, waste management, recycling, or climate change \u2014 or tap the camera icon to scan an item with EcoScan.",
           },
         },
       ]);
@@ -337,7 +343,7 @@ export default function HomePage() {
 
       setDomainBadge(
         data.is_known === false
-          ? "Outside knowledge base"
+          ? "Sustainability scope"
           : resolvedDomain
             ? `${isAuto ? "Detected" : "Selected"}: ${resolvedDomain}`
             : "Auto-detecting domain"
@@ -366,6 +372,7 @@ export default function HomePage() {
               "Unable to reach the EcoAssist AI backend right now. Please try again shortly.",
             is_known: false,
             is_unknown: true,
+            is_error: true,
           },
         },
       ]);
@@ -414,7 +421,7 @@ export default function HomePage() {
 
       setDomainBadge(
         data.is_known === false
-          ? "Outside knowledge base"
+          ? "Sustainability scope"
           : `Detected: ${detectedDomain}`
       );
       setMessages((prev) => [
@@ -443,6 +450,7 @@ export default function HomePage() {
           data: {
             is_known: false,
             is_unknown: true,
+            is_error: true,
             answer:
               "Unable to analyze the image right now. Please try again with a clearer photo.",
           },
@@ -465,7 +473,7 @@ export default function HomePage() {
         ? `Detected: ${savedDomain}`
         : known
           ? "Auto-detecting domain"
-          : "Outside knowledge base"
+          : "Sustainability scope"
     );
     setMessages([
       { role: "user", text: item.query },
@@ -621,7 +629,7 @@ export default function HomePage() {
                 <h1 className="welcome-title">Hello, Explorer</h1>
                 <p className="welcome-subtitle">
                   Ask anything about water, energy, waste, recycling, or climate
-                  change — or scan an item with EcoScan Camera. Every tip and UN
+                  change {"\u2014"} or scan an item with EcoScan Camera. Every tip and UN
                   SDG tag comes from our verified knowledge base.
                 </p>
                 <div className="suggestion-grid">
@@ -768,13 +776,16 @@ function BotMessage({
     );
   }
 
-  const isUnknown =
-    data.is_known === false ||
-    data.is_unknown === true ||
-    data.status === "unknown" ||
-    (data.answer || "")
-      .toLowerCase()
-      .includes("not available in our sustainability knowledge base");
+  const isError = data.is_error === true;
+  const answerLower = (data.answer || "").toLowerCase();
+  const isOutOfScope =
+    !isError &&
+    (data.is_known === false ||
+      data.is_unknown === true ||
+      data.status === "unknown" ||
+      answerLower.includes("not available in our sustainability knowledge base") ||
+      answerLower.includes("outside what i can answer"));
+  const isUnknown = isError || isOutOfScope;
 
   const sdgs = data.sdg_tags || data.sdg_codes || [];
   const sourceNames = (data.sources || [])
@@ -788,7 +799,12 @@ function BotMessage({
       <div className="bot-avatar">
         <LeafIcon size={18} />
       </div>
-      <div className={`bot-card glass${isUnknown ? " unknown" : ""}`}>
+      <div
+        className={`bot-card glass${
+          isError ? " unknown" : isOutOfScope ? " out-of-scope" : ""
+        }`}
+      >
+        {isOutOfScope && <span className="scope-pill">Sustainability Scope</span>}
         {!isUnknown && domain && (
           <span className="detected-pill">{domain}</span>
         )}
@@ -796,6 +812,24 @@ function BotMessage({
           <div className="did-you-mean">{data.did_you_mean}</div>
         )}
         <p className="bot-answer">{data.answer}</p>
+
+        {isOutOfScope && (
+          <div className="scope-try-row">
+            <span className="scope-try-label">Try asking:</span>
+            <div className="greeting-chips">
+              {SCOPE_SUGGESTIONS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="greeting-chip"
+                  onClick={() => onSuggestion(q)}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {!isUnknown &&
           Array.isArray(data.recommendations) &&

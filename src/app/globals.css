@@ -946,3 +946,33 @@ body {
   border-radius: 10px;
   padding: 7px 12px;
 }
+
+/* === Calm Out-of-Scope Card (Light Mint Theme) === */
+.bot-card.out-of-scope {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 118, 110, 0.24);
+}
+.scope-pill {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid rgba(15, 118, 110, 0.24);
+}
+.scope-try-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+.scope-try-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.scope-try-row .greeting-chips {
+  margin-top: 0;
+}

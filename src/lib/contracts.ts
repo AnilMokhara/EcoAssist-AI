@@ -1,4 +1,4 @@
-﻿// SHARED CONTRACT. Frozen at 0:30. Change only if all 3 members agree.
+// SHARED CONTRACT. Frozen at 0:30. Change only if all 3 members agree.
 export const CONCERNS = [
   "Water Conservation",
   "Electricity Savings",
@@ -59,4 +59,4 @@ export const HISTORY_KEY = "ecoassist_history";
 export const HISTORY_LIMIT = 50;
 export const MAX_QUERY_LENGTH = 500;
 export const FALLBACK_ANSWER =
-  "Sorry, that information is not available in our sustainability knowledge base.";
+  "That question isn't related to sustainability, so it's outside what I can answer from my verified knowledge base. If you ask about water conservation, electricity savings, waste management, recycling, or climate change, I'd be happy to help \u2014 or tap the camera icon to scan an item with EcoScan.";

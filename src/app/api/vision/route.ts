@@ -18,7 +18,7 @@ const ALLOWED_MIME = new Set([
 ]);
 
 const UNKNOWN_MSG =
-  "Sorry, that information is not available in our sustainability knowledge base.";
+  "That doesn't look related to sustainability, so it's outside what I can answer from my verified knowledge base. If you scan or ask about water conservation, electricity savings, waste management, recycling, or climate change, I'd be happy to help.";
 
 interface VisionExtraction {
   is_sustainability_item?: boolean;
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
       const response: ChatResponse & { detected_item?: string } = {
         is_known: false,
         answer: itemLabel
-          ? `Detected "${itemLabel}". ${UNKNOWN_MSG}`
+          ? `I detected "${itemLabel}", which isn't related to sustainability, so it's outside what I can answer from my verified knowledge base. If you scan or ask about water conservation, electricity savings, waste management, recycling, or climate change, I'd be happy to help.`
           : UNKNOWN_MSG,
         recommendations: [],
         sdg_tags: [],
