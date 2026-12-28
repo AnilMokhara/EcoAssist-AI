@@ -84,7 +84,13 @@ const DOMAIN_KEYWORDS: Record<Concern, string[]> = {
 };
 
 const normalizeText = (s: string) =>
-  s.toLowerCase().replace(/\bsdg(\d+)\b/g, "sdg $1");
+  s
+    .toLowerCase()
+    .replace(/\bsdg(\d+)\b/g, "sdg $1")
+    .replace(/\bwaste[\s-]+water\b/g, "wastewater")
+    .replace(/\bgr[ae]y[\s-]+water\b/g, "greywater")
+    .replace(/\bgraywater\b/g, "greywater")
+    .replace(/\brain[\s-]+water\b/g, "rainwater");
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

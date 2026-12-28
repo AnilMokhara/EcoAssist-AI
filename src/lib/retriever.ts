@@ -20,7 +20,13 @@ const STOP = new Set(
 );
 
 const normalize = (text: string) =>
-  text.toLowerCase().replace(/\bsdg(\d+)\b/g, "sdg $1");
+  text
+    .toLowerCase()
+    .replace(/\bsdg(\d+)\b/g, "sdg $1")
+    .replace(/\bwaste[\s-]+water\b/g, "wastewater")
+    .replace(/\bgr[ae]y[\s-]+water\b/g, "greywater")
+    .replace(/\bgraywater\b/g, "greywater")
+    .replace(/\brain[\s-]+water\b/g, "rainwater");
 
 const rawTokens = (text: string) =>
   normalize(text).match(/[a-z0-9]+/g) ?? [];
