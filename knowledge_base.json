@@ -1,0 +1,132 @@
+[
+  {
+    "id": "water-01",
+    "category": "Water Conservation",
+    "topic": "Fixing leaking taps",
+    "keywords": ["water", "leak", "tap", "faucet", "drip", "washer", "pipe", "waste"],
+    "content": "A dripping tap wastes significant water continuously every day. Even a slow drip can lose hundreds of liters per month. Inspecting taps regularly and replacing worn rubber washers or O-rings usually stops the leak quickly and lowers household water consumption.",
+    "practical_tips": [
+      "Check taps, pipes, and toilet flushes for leaks monthly",
+      "Replace worn rubber washers or seals promptly",
+      "Turn off the main water valve before making simple repairs"
+    ],
+    "sdg_codes": ["SDG6", "SDG12"]
+  },
+  {
+    "id": "water-02",
+    "category": "Water Conservation",
+    "topic": "Rainwater harvesting",
+    "keywords": ["rainwater", "harvest", "rooftop", "groundwater", "monsoon", "tank", "recharge"],
+    "content": "Rooftop rainwater harvesting collects rain runoff from roofs through gutters and downpipes, storing it in tanks or directing it into underground recharge pits. This replenishes local groundwater tables, reduces urban flooding during monsoons, and provides a backup water supply for non-potable uses.",
+    "practical_tips": [
+      "Direct roof runoff into a storage tank or recharge pit",
+      "Clean roof surfaces and gutters before the monsoon season",
+      "Install a simple mesh filter to block leaves and debris"
+    ],
+    "sdg_codes": ["SDG6", "SDG11"]
+  },
+  {
+    "id": "water-03",
+    "category": "Water Conservation",
+    "topic": "Taking short showers",
+    "keywords": ["shower", "bath", "water", "minutes", "save", "bucket", "bathroom"],
+    "content": "Long showers use large volumes of clean water and extra energy if the water is heated. Cutting shower time to around five minutes or using a bucket instead of a running shower can save tens of liters of water per person every day.",
+    "practical_tips": [
+      "Keep showers under five minutes by using a timer",
+      "Turn off the tap while soaping up or shampooing",
+      "Use a bucket and mug instead of a continuous shower"
+    ],
+    "sdg_codes": ["SDG6", "SDG12"]
+  },
+  {
+    "id": "water-04",
+    "category": "Water Conservation",
+    "topic": "Full laundry loads",
+    "keywords": ["laundry", "washing machine", "clothes", "load", "water", "wash", "rinse"],
+    "content": "Running a washing machine with only a few items consumes nearly as much water and electricity as a full cycle. Waiting until you have a full load maximizes water efficiency, reduces detergent discharge, and lowers both water and energy bills over time.",
+    "practical_tips": [
+      "Wait until you have a full load before running the machine",
+      "Select the shortest wash cycle suited for lightly soiled clothes",
+      "Adjust the water level setting manually when washing smaller loads"
+    ],
+    "sdg_codes": ["SDG6", "SDG12"]
+  },
+  {
+    "id": "water-05",
+    "category": "Water Conservation",
+    "topic": "Efficient irrigation",
+    "keywords": ["irrigation", "garden", "plants", "watering", "drip", "soil", "evaporation"],
+    "content": "Watering plants during the hot afternoon causes heavy evaporation before roots can absorb moisture. Using drip irrigation or watering early in the morning or late evening delivers water directly to the root zone, keeping plants healthier while cutting outdoor water waste.",
+    "practical_tips": [
+      "Water gardens early in the morning or after sunset",
+      "Use drip lines or a watering can instead of a running hose",
+      "Add mulch around plants to keep soil moist longer"
+    ],
+    "sdg_codes": ["SDG6", "SDG11"]
+  },
+  {
+    "id": "water-06",
+    "category": "Water Conservation",
+    "topic": "Greywater reuse",
+    "keywords": ["greywater", "reuse", "recycle", "sinks", "laundry", "garden", "flush"],
+    "content": "Greywater is relatively clean wastewater from bathroom sinks, showers, and washing machines, excluding toilet sewage. With basic filtration and mild biodegradable soaps, greywater can be safely reused for watering non-edible plants, cleaning outdoor floors, or flushing toilets, lowering freshwater demand.",
+    "practical_tips": [
+      "Collect rinse water from washing vegetables to water potted plants",
+      "Use biodegradable soaps if reusing sink or laundry water outdoors",
+      "Never store untreated greywater for more than 24 hours"
+    ],
+    "sdg_codes": ["SDG6", "SDG12"]
+  },
+  {
+    "id": "water-07",
+    "category": "Water Conservation",
+    "topic": "Low-flow fixtures",
+    "keywords": ["low-flow", "aerator", "showerhead", "faucet", "tap", "flush", "fixture"],
+    "content": "Low-flow showerheads, faucet aerators, and dual-flush toilets mix air into the water stream or limit peak flow rates while keeping steady pressure. Installing these affordable fixtures can cut indoor water usage substantially without changing your daily comfort or habits.",
+    "practical_tips": [
+      "Fit inexpensive aerators onto kitchen and bathroom taps",
+      "Upgrade old showerheads to low-flow models",
+      "Use the half-flush button on dual-flush toilets for liquid waste"
+    ],
+    "sdg_codes": ["SDG6", "SDG11"]
+  },
+  {
+    "id": "elec-01",
+    "category": "Electricity Savings",
+    "topic": "LED lighting",
+    "keywords": ["electricity", "led", "bulb", "light", "bill", "power", "energy"],
+    "content": "LED bulbs use far less electricity than traditional incandescent or fluorescent bulbs while lasting significantly longer. They also produce much less waste heat, making them safer and cooler for indoor spaces. Switching household lighting to LEDs directly cuts monthly electricity bills.",
+    "practical_tips": [
+      "Replace incandescent and old CFL bulbs with LEDs",
+      "Turn off lights whenever leaving an empty room",
+      "Keep windows clear to maximize free daytime light"
+    ],
+    "sdg_codes": ["SDG7", "SDG13"]
+  },
+  {
+    "id": "elec-02",
+    "category": "Electricity Savings",
+    "topic": "Standby power",
+    "keywords": ["standby", "vampire", "phantom", "charger", "plug", "switch off", "power", "bill"],
+    "content": "Many electronics such as televisions, chargers, microwaves, and computers continue drawing small amounts of electricity even when turned off with a remote. This standby or phantom load adds up across a home over the year, quietly increasing energy use and utility bills.",
+    "practical_tips": [
+      "Switch off wall sockets when appliances are not in use",
+      "Unplug phone and laptop chargers once devices finish charging",
+      "Plug clustered devices into one power strip to switch off together"
+    ],
+    "sdg_codes": ["SDG7", "SDG12"]
+  },
+  {
+    "id": "elec-03",
+    "category": "Electricity Savings",
+    "topic": "AC temperature settings",
+    "keywords": ["ac", "air conditioner", "temperature", "cooling", "electricity", "bill", "fan", "power"],
+    "content": "Setting an air conditioner too low forces the compressor to work much harder and consumes extra power. Raising the thermostat to around 24°C to 26°C while running a ceiling fan maintains comfortable cooling and significantly lowers electricity consumption during hot weather.",
+    "practical_tips": [
+      "Set your AC thermostat to 24°C–26°C instead of 18°C",
+      "Use a ceiling fan alongside the AC to circulate cool air",
+      "Clean AC air filters regularly for efficient airflow"
+    ],
+    "sdg_codes": ["SDG7", "SDG13"]
+  }
+]
