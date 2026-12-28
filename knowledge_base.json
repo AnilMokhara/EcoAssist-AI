@@ -453,5 +453,226 @@
       "Support businesses that minimize packaging and waste"
     ],
     "sdg_codes": ["SDG13", "SDG4", "SDG11"]
+  },
+  {
+    "id": "sdg-01",
+    "category": "Climate Change",
+    "topic": "SDG 1: No Poverty",
+    "keywords": ["sdg1", "sdg 1", "no poverty", "poverty", "goal 1", "un sdg 1"],
+    "content": "SDG 1 (No Poverty) aims to end poverty in all its forms everywhere. It focuses on ensuring equal access to basic resources, social protection systems, and building resilience among vulnerable communities against climate-related extreme events and economic shocks.",
+    "practical_tips": [
+      "Support local businesses and fair-trade goods that pay fair wages",
+      "Donate usable clothes, books, and food rather than discarding them",
+      "Promote awareness of community support and livelihood programs"
+    ],
+    "sdg_codes": ["SDG4", "SDG11", "SDG13"]
+  },
+  {
+    "id": "sdg-02",
+    "category": "Climate Change",
+    "topic": "SDG 2: Zero Hunger",
+    "keywords": ["sdg2", "sdg 2", "zero hunger", "hunger", "food security", "goal 2", "un sdg 2"],
+    "content": "SDG 2 (Zero Hunger) seeks to end hunger, achieve food security, improve nutrition, and promote sustainable agriculture. It emphasizes resilient farming practices, reducing post-harvest losses, and protecting soil and water resources for future food production.",
+    "practical_tips": [
+      "Avoid wasting food by planning meals and storing leftovers properly",
+      "Buy locally grown, seasonal produce to support sustainable farms",
+      "Compost organic kitchen scraps to return nutrients to soil"
+    ],
+    "sdg_codes": ["SDG12", "SDG13"]
+  },
+  {
+    "id": "sdg-03",
+    "category": "Climate Change",
+    "topic": "SDG 3: Good Health and Well-Being",
+    "keywords": ["sdg3", "sdg 3", "good health", "well-being", "health", "goal 3", "un sdg 3"],
+    "content": "SDG 3 (Good Health and Well-Being) aims to ensure healthy lives and promote well-being for all ages. It links directly to environmental health, including reducing air, water, and soil pollution that cause respiratory and waterborne illnesses.",
+    "practical_tips": [
+      "Avoid burning household waste or plastics that release toxic smoke",
+      "Use clean drinking water and maintain proper waste segregation",
+      "Walk or cycle for short trips to boost health and cut air pollution"
+    ],
+    "sdg_codes": ["SDG6", "SDG11", "SDG13"]
+  },
+  {
+    "id": "sdg-04",
+    "category": "Climate Change",
+    "topic": "SDG 4: Quality Education",
+    "keywords": ["sdg4", "sdg 4", "quality education", "education", "learning", "goal 4", "un sdg 4"],
+    "content": "SDG 4 (Quality Education) ensures inclusive and equitable quality education and promotes lifelong learning opportunities for all. It includes sustainability and climate literacy so students and communities can make informed environmental decisions.",
+    "practical_tips": [
+      "Share verified sustainability tips with classmates, friends, and family",
+      "Join campus eco-clubs, workshops, or sustainability hackathons",
+      "Reuse textbooks and notebooks or donate them to younger students"
+    ],
+    "sdg_codes": ["SDG4", "SDG13"]
+  },
+  {
+    "id": "sdg-05",
+    "category": "Climate Change",
+    "topic": "SDG 5: Gender Equality",
+    "keywords": ["sdg5", "sdg 5", "gender equality", "women", "equality", "goal 5", "un sdg 5"],
+    "content": "SDG 5 (Gender Equality) aims to achieve gender equality and empower all women and girls. In sustainability, it promotes equal participation in climate leadership, agriculture, and clean water access, as women often manage household water and energy needs.",
+    "practical_tips": [
+      "Support inclusive participation in community environmental projects",
+      "Advocate for safe, nearby access to clean water and sanitation for all",
+      "Encourage women and girls in STEM and sustainability leadership"
+    ],
+    "sdg_codes": ["SDG4", "SDG6", "SDG11"]
+  },
+  {
+    "id": "sdg-06",
+    "category": "Water Conservation",
+    "topic": "SDG 6: Clean Water and Sanitation",
+    "keywords": ["sdg6", "sdg 6", "clean water", "sanitation", "water goal", "goal 6", "un sdg 6"],
+    "content": "SDG 6 (Clean Water and Sanitation) ensures availability and sustainable management of water and sanitation for all. It covers safe drinking water, improving water quality by reducing pollution, increasing water-use efficiency, and protecting freshwater ecosystems.",
+    "practical_tips": [
+      "Fix leaking taps and install low-flow aerators at home",
+      "Practice rainwater harvesting and safe greywater reuse",
+      "Never pour paints, oils, or harsh chemicals down household drains"
+    ],
+    "sdg_codes": ["SDG6", "SDG12"]
+  },
+  {
+    "id": "sdg-07",
+    "category": "Electricity Savings",
+    "topic": "SDG 7: Affordable and Clean Energy",
+    "keywords": ["sdg7", "sdg 7", "clean energy", "affordable energy", "renewable goal", "goal 7", "un sdg 7"],
+    "content": "SDG 7 (Affordable and Clean Energy) ensures access to affordable, reliable, sustainable, and modern energy for all. It promotes expanding renewable energy sources like solar and wind, improving energy efficiency, and cutting dependence on fossil fuels.",
+    "practical_tips": [
+      "Switch to LED lighting and 4-star or 5-star BEE rated appliances",
+      "Turn off standby power and unplug idle chargers",
+      "Adopt rooftop solar panels or solar water heaters where possible"
+    ],
+    "sdg_codes": ["SDG7", "SDG13"]
+  },
+  {
+    "id": "sdg-08",
+    "category": "Climate Change",
+    "topic": "SDG 8: Decent Work and Economic Growth",
+    "keywords": ["sdg8", "sdg 8", "decent work", "economic growth", "green jobs", "goal 8", "un sdg 8"],
+    "content": "SDG 8 (Decent Work and Economic Growth) promotes sustained, inclusive, and sustainable economic growth alongside decent work for all. It encourages decoupling economic progress from environmental harm through clean technology and green jobs.",
+    "practical_tips": [
+      "Support local repair shops, artisans, and eco-friendly businesses",
+      "Choose durable products built to last over disposable items",
+      "Explore careers and projects in renewable energy and circular economy"
+    ],
+    "sdg_codes": ["SDG12", "SDG13"]
+  },
+  {
+    "id": "sdg-09",
+    "category": "Electricity Savings",
+    "topic": "SDG 9: Industry, Innovation and Infrastructure",
+    "keywords": ["sdg9", "sdg 9", "industry", "innovation", "infrastructure", "goal 9", "un sdg 9"],
+    "content": "SDG 9 (Industry, Innovation and Infrastructure) focuses on building resilient infrastructure, promoting inclusive and sustainable industrialization, and fostering innovation. Clean technologies, smart grids, and sustainable materials are central to achieving this goal.",
+    "practical_tips": [
+      "Use energy-efficient appliances and smart power strips at home",
+      "Support digital paperless workflows to cut resource consumption",
+      "Build or back tech projects that solve local sustainability problems"
+    ],
+    "sdg_codes": ["SDG7", "SDG11", "SDG13"]
+  },
+  {
+    "id": "sdg-10",
+    "category": "Climate Change",
+    "topic": "SDG 10: Reduced Inequalities",
+    "keywords": ["sdg10", "sdg 10", "reduced inequalities", "inequality", "equity", "goal 10", "un sdg 10"],
+    "content": "SDG 10 (Reduced Inequalities) aims to reduce inequality within and among countries. In climate action, it emphasizes fair access to clean water, clean energy, and green spaces so vulnerable groups are not left behind during environmental transitions.",
+    "practical_tips": [
+      "Donate functional electronics, books, and clothing to those in need",
+      "Support community greening and clean-water initiatives in underserved areas",
+      "Promote accessible public transport and shared local resources"
+    ],
+    "sdg_codes": ["SDG4", "SDG11", "SDG13"]
+  },
+  {
+    "id": "sdg-11",
+    "category": "Waste Management",
+    "topic": "SDG 11: Sustainable Cities and Communities",
+    "keywords": ["sdg11", "sdg 11", "sustainable cities", "communities", "urban", "goal 11", "un sdg 11"],
+    "content": "SDG 11 (Sustainable Cities and Communities) aims to make cities and human settlements inclusive, safe, resilient, and sustainable. Key priorities include efficient public transport, municipal waste management, clean air quality, and accessible green spaces.",
+    "practical_tips": [
+      "Use buses, trains, metro rail, carpooling, or cycling for commutes",
+      "Segregate wet and dry waste daily to support city recycling",
+      "Participate in local tree-planting and neighborhood cleanup drives"
+    ],
+    "sdg_codes": ["SDG11", "SDG12", "SDG13"]
+  },
+  {
+    "id": "sdg-12",
+    "category": "Recycling",
+    "topic": "SDG 12: Responsible Consumption and Production",
+    "keywords": ["sdg12", "sdg 12", "responsible consumption", "production", "circular economy", "goal 12", "un sdg 12"],
+    "content": "SDG 12 (Responsible Consumption and Production) promotes doing more and better with less. It focuses on cutting food waste, reducing single-use plastics, recycling properly, managing hazardous waste safely, and shifting toward sustainable lifestyles.",
+    "practical_tips": [
+      "Follow the reduce, reuse, recycle, and repair hierarchy at home",
+      "Rinse and dry plastics, glass, and metals before recycling",
+      "Carry reusable cloth bags, steel bottles, and food containers"
+    ],
+    "sdg_codes": ["SDG12", "SDG11"]
+  },
+  {
+    "id": "sdg-13",
+    "category": "Climate Change",
+    "topic": "SDG 13: Climate Action",
+    "keywords": ["sdg13", "sdg 13", "climate action", "climate goal", "global warming goal", "goal 13", "un sdg 13"],
+    "content": "SDG 13 (Climate Action) calls for urgent action to combat climate change and its impacts. It focuses on cutting greenhouse gas emissions, strengthening resilience to climate hazards like floods and heatwaves, and raising public climate awareness.",
+    "practical_tips": [
+      "Lower electricity use and switch to renewable energy where possible",
+      "Reduce your carbon footprint by choosing public transit or cycling",
+      "Stay prepared for extreme weather alerts and conserve freshwater"
+    ],
+    "sdg_codes": ["SDG13", "SDG4"]
+  },
+  {
+    "id": "sdg-14",
+    "category": "Recycling",
+    "topic": "SDG 14: Life Below Water",
+    "keywords": ["sdg14", "sdg 14", "life below water", "ocean", "marine", "sea", "goal 14", "un sdg 14"],
+    "content": "SDG 14 (Life Below Water) aims to conserve and sustainably use oceans, seas, and marine resources. Reducing plastic pollution, preventing chemical runoff into drains, and choosing sustainable practices help protect aquatic ecosystems and marine wildlife.",
+    "practical_tips": [
+      "Refuse single-use plastic bags, straws, and disposable cutlery",
+      "Dispose of plastics and e-waste properly so they never reach waterways",
+      "Use biodegradable soaps and never dump chemicals into sinks or drains"
+    ],
+    "sdg_codes": ["SDG6", "SDG12"]
+  },
+  {
+    "id": "sdg-15",
+    "category": "Climate Change",
+    "topic": "SDG 15: Life on Land",
+    "keywords": ["sdg15", "sdg 15", "life on land", "forests", "biodiversity", "soil", "goal 15", "un sdg 15"],
+    "content": "SDG 15 (Life on Land) protects, restores, and promotes sustainable use of terrestrial ecosystems, forests, and biodiversity. It combats desertification, halts land degradation, and encourages responsible paper, wood, and land use.",
+    "practical_tips": [
+      "Plant and care for native trees to support local biodiversity",
+      "Recycle clean paper and cardboard to reduce demand for fresh timber",
+      "Compost organic waste to enrich soil naturally"
+    ],
+    "sdg_codes": ["SDG12", "SDG13"]
+  },
+  {
+    "id": "sdg-16",
+    "category": "Climate Change",
+    "topic": "SDG 16: Peace, Justice and Strong Institutions",
+    "keywords": ["sdg16", "sdg 16", "peace", "justice", "strong institutions", "governance", "goal 16", "un sdg 16"],
+    "content": "SDG 16 (Peace, Justice and Strong Institutions) promotes peaceful, inclusive societies and accountable, transparent institutions. Strong environmental rules, civic reporting, and fair resource governance help ensure sustainability policies are followed effectively.",
+    "practical_tips": [
+      "Report illegal open waste burning or dumping to local civic bodies",
+      "Follow local municipal waste segregation and water conservation rules",
+      "Stay informed about local environmental policies and public initiatives"
+    ],
+    "sdg_codes": ["SDG11", "SDG4"]
+  },
+  {
+    "id": "sdg-17",
+    "category": "Climate Change",
+    "topic": "SDG 17: Partnerships for the Goals",
+    "keywords": ["sdg17", "sdg 17", "partnerships", "collaboration", "global goals", "goal 17", "un sdg 17"],
+    "content": "SDG 17 (Partnerships for the Goals) strengthens global, national, and local partnerships to achieve all Sustainable Development Goals. Tackling climate change, waste, and clean energy requires collaboration among governments, universities, businesses, and citizens.",
+    "practical_tips": [
+      "Collaborate in campus eco-clubs, hackathons, and community cleanups",
+      "Share reliable sustainability resources with your network",
+      "Support partnerships that bring clean energy and recycling to local areas"
+    ],
+    "sdg_codes": ["SDG4", "SDG11", "SDG13"]
   }
 ]
