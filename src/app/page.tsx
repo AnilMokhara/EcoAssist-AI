@@ -4,6 +4,42 @@ import React, { useEffect, useRef, useState } from "react";
 import CameraButton from "@/components/CameraButton";
 import { CONCERNS, type Concern } from "@/lib/contracts";
 
+interface Correction {
+  from: string;
+  to: string;
+}
+
+interface EvidenceEntry {
+  id: string;
+  topic: string;
+  category: string;
+  score: number | null;
+  matched_terms: string[];
+}
+
+interface RetrievalEvidence {
+  mode:
+    | "direct"
+    | "followup"
+    | "more_tips"
+    | "more_tips_exhausted"
+    | "blocked_no_match"
+    | "blocked_guardrail_2";
+  threshold: number;
+  top_score: number;
+  guardrail_1: "passed" | "blocked";
+  guardrail_2: "passed" | "blocked" | "skipped";
+  generation: "gemini" | "kb_fallback" | "none";
+  concern_mode: "auto" | "manual";
+  selected_concern: string;
+  corrections: Correction[];
+  normalizations: Correction[];
+  filtered_tokens: string[];
+  matched_entries: EvidenceEntry[];
+  follow_up_parent_ids?: string[];
+  shown_tips_excluded?: number;
+}
+
 interface ChatResponse {
   answer: string;
   recommendations?: string[];
@@ -20,6 +56,7 @@ interface ChatResponse {
   detected_domain?: string;
   did_you_mean?: string;
   is_greeting?: boolean;
+  evidence?: RetrievalEvidence;
 }
 
 interface HistoryItem {
@@ -312,6 +349,22 @@ const SendIcon = () => (
     strokeLinejoin="round"
   >
     <path d="M12 19V5M5 12l7-7 7 7" />
+  </svg>
+);
+
+const ShieldIcon = () => (
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+    <path d="m9 12 2 2 4-4" />
   </svg>
 );
 
@@ -830,6 +883,193 @@ export default function HomePage() {
   );
 }
 
+function EvidenceDrawer({
+  evidence,
+  isOutOfScope,
+}: {
+  evidence: RetrievalEvidence;
+  isOutOfScope: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const isFollowUpMode =
+    evidence.mode === "followup" ||
+    evidence.mode === "more_tips" ||
+    evidence.mode === "more_tips_exhausted";
+
+  const clampedScore = Math.max(0, Math.min(1, evidence.top_score));
+  const thresholdPct = Math.max(0, Math.min(100, evidence.threshold * 100));
+  const meetsThreshold = evidence.top_score >= evidence.threshold;
+
+  const modeLabel: Record<RetrievalEvidence["mode"], string> = {
+    direct: "Direct KB match",
+    followup: "Follow-up context",
+    more_tips: "More unseen tips",
+    more_tips_exhausted: "All category tips shown",
+    blocked_no_match: "Blocked: no KB match",
+    blocked_guardrail_2: "Blocked: unsupported by facts",
+  };
+
+  const genLabel: Record<RetrievalEvidence["generation"], string> = {
+    gemini: "Gemini grounded",
+    kb_fallback: "KB direct text",
+    none: "Skipped",
+  };
+
+  const badgeText = isFollowUpMode
+    ? "Follow-up"
+    : `${evidence.top_score.toFixed(2)} / ${evidence.threshold.toFixed(2)}`;
+
+  const queryChanges = [
+    ...evidence.normalizations.map((n) => ({ ...n, kind: "normalized" })),
+    ...evidence.corrections.map((c) => ({ ...c, kind: "typo" })),
+  ];
+
+  return (
+    <div className="evidence-wrap">
+      <button
+        type="button"
+        className={`evidence-toggle${open ? " open" : ""}${isOutOfScope ? " blocked" : ""}`}
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <ShieldIcon />
+        <span>{isOutOfScope ? "Why blocked?" : "Why this answer?"}</span>
+        <span className="evidence-mini-score">{badgeText}</span>
+        <span className="evidence-chevron">{open ? "\u25be" : "\u25b8"}</span>
+      </button>
+
+      {open && (
+        <div className="evidence-drawer">
+          <div className="evidence-status-row">
+            <span
+              className={`ev-badge ${evidence.guardrail_1 === "passed" ? "pass" : "block"}`}
+            >
+              Guardrail 1: {evidence.guardrail_1}
+            </span>
+            <span
+              className={`ev-badge ${
+                evidence.guardrail_2 === "passed"
+                  ? "pass"
+                  : evidence.guardrail_2 === "blocked"
+                    ? "block"
+                    : "skip"
+              }`}
+            >
+              Guardrail 2: {evidence.guardrail_2}
+            </span>
+            <span className="ev-badge neutral">{genLabel[evidence.generation]}</span>
+            <span className="ev-badge neutral">{modeLabel[evidence.mode]}</span>
+          </div>
+
+          {!isFollowUpMode ? (
+            <div className="evidence-section">
+              <div className="evidence-label-row">
+                <span>TF-IDF Retrieval Score</span>
+                <span className="evidence-score-text">
+                  <strong>{evidence.top_score.toFixed(2)}</strong> vs{" "}
+                  {evidence.threshold.toFixed(2)} threshold (
+                  {evidence.concern_mode === "auto"
+                    ? "Auto-detect"
+                    : `Manual: ${evidence.selected_concern}`}
+                  )
+                </span>
+              </div>
+              <div className="evidence-bar-track">
+                <div
+                  className={`evidence-bar-fill${meetsThreshold ? " pass" : " block"}`}
+                  style={{ width: `${Math.round(clampedScore * 100)}%` }}
+                />
+                <div
+                  className="evidence-threshold-mark"
+                  style={{ left: `${thresholdPct}%` }}
+                  title={`Threshold: ${evidence.threshold.toFixed(2)}`}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="evidence-section">
+              <div className="evidence-note">
+                Inherited context from{" "}
+                <strong>
+                  {(evidence.follow_up_parent_ids || []).join(", ") || "previous turn"}
+                </strong>
+                {typeof evidence.shown_tips_excluded === "number" &&
+                evidence.shown_tips_excluded > 0
+                  ? ` \u00b7 excluded ${evidence.shown_tips_excluded} previously shown tip${evidence.shown_tips_excluded === 1 ? "" : "s"}`
+                  : ""}
+                .
+              </div>
+            </div>
+          )}
+
+          {queryChanges.length > 0 && (
+            <div className="evidence-section">
+              <div className="evidence-subheading">Query cleanup</div>
+              <div className="evidence-chips">
+                {queryChanges.map((ch, idx) => (
+                  <span key={`${ch.from}-${idx}`} className="evidence-chip fix">
+                    {ch.from} {"\u2192"} {ch.to}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {evidence.filtered_tokens.length > 0 && (
+            <div className="evidence-section">
+              <div className="evidence-subheading">Evaluated tokens</div>
+              <div className="evidence-chips">
+                {evidence.filtered_tokens.map((tok) => (
+                  <span key={tok} className="evidence-chip">
+                    {tok}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="evidence-section">
+            <div className="evidence-subheading">
+              {isOutOfScope && evidence.mode === "blocked_no_match"
+                ? "Closest candidate below threshold"
+                : "Grounded KB entries"}
+            </div>
+            {evidence.matched_entries.length === 0 ? (
+              <div className="evidence-note">
+                No knowledge base entries shared strong matching terms with this query.
+              </div>
+            ) : (
+              <div className="evidence-entries">
+                {evidence.matched_entries.map((entry) => (
+                  <div key={entry.id} className="evidence-entry">
+                    <div className="evidence-entry-top">
+                      <span className="evidence-entry-id">{entry.id}</span>
+                      <span className="evidence-entry-topic">{entry.topic}</span>
+                      <span className="evidence-entry-score">
+                        {entry.score === null ? "Context" : entry.score.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="evidence-entry-meta">
+                      <span>{entry.category}</span>
+                      {entry.matched_terms.length > 0 && (
+                        <span>
+                          {" \u00b7 Matched: "}
+                          {entry.matched_terms.join(", ")}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function BotMessage({
   data,
   domain,
@@ -955,6 +1195,10 @@ function BotMessage({
           <div className="sources-line">
             Sources: {sourceNames.join(" \u00b7 ")}
           </div>
+        )}
+
+        {!isError && data.evidence && (
+          <EvidenceDrawer evidence={data.evidence} isOutOfScope={isOutOfScope} />
         )}
       </div>
     </div>

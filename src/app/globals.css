@@ -993,3 +993,205 @@ body {
   color: #15803d;
   border: 1px solid rgba(21, 128, 61, 0.25);
 }
+
+/* === "Why This Answer?" Evidence Drawer (Light Mint Theme) === */
+.evidence-wrap {
+  margin-top: 2px;
+}
+.evidence-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: rgba(236, 253, 245, 0.72);
+  color: #065f46;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.evidence-toggle:hover,
+.evidence-toggle.open {
+  background: #d1fae5;
+  border-color: rgba(5, 150, 105, 0.45);
+}
+.evidence-toggle.blocked {
+  border-color: rgba(15, 118, 110, 0.28);
+  background: #f0fdfa;
+  color: #0f766e;
+}
+.evidence-mini-score {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #064e3b;
+}
+.evidence-chevron {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+.evidence-drawer {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(240, 253, 244, 0.88);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.evidence-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ev-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  text-transform: capitalize;
+}
+.ev-badge.pass {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid rgba(5, 150, 105, 0.25);
+}
+.ev-badge.block {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid rgba(185, 28, 28, 0.25);
+}
+.ev-badge.skip {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid rgba(71, 85, 105, 0.2);
+}
+.ev-badge.neutral {
+  background: #ffffff;
+  color: var(--text-secondary);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+.evidence-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.evidence-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.evidence-score-text {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.evidence-bar-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(6, 78, 59, 0.1);
+  overflow: visible;
+}
+.evidence-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.evidence-bar-fill.pass {
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+.evidence-bar-fill.block {
+  background: #64748b;
+}
+.evidence-threshold-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: #064e3b;
+  border-radius: 2px;
+}
+.evidence-subheading {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.evidence-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.evidence-chip {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--text-secondary);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+.evidence-chip.fix {
+  background: #ecfdf5;
+  color: #047857;
+  border-style: dashed;
+  border-color: rgba(5, 150, 105, 0.4);
+}
+.evidence-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.evidence-entry {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid rgba(16, 185, 129, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.evidence-entry-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+}
+.evidence-entry-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #d1fae5;
+  color: #065f46;
+}
+.evidence-entry-topic {
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 0;
+}
+.evidence-entry-score {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+.evidence-entry-meta {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+.evidence-note {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}

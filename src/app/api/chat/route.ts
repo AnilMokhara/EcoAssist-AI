@@ -4,7 +4,9 @@ import {
   getEntriesByIds,
   getRelatedEntries,
   retrieve,
+  THRESHOLD,
   type Correction,
+  type RetrievalEvidence,
 } from "@/lib/retriever";
 import {
   CONCERNS,
@@ -38,6 +40,10 @@ const UNKNOWN: ChatResponse = {
   sdg_tags: [],
   sources: [],
 };
+
+function makeUnknown(evidence: RetrievalEvidence) {
+  return { ...UNKNOWN, evidence };
+}
 
 const MORE_TIPS_RE =
   /\b(more|other|another|extra|additional|further|else)\b.*\b(tip|tips|idea|ideas|way|ways|step|steps|method|methods|solution|solutions|advice|suggestion|suggestions|practice|practices|action|actions)\b|\b(what else|anything else|any other|one more|some more|more please|next tip|another one)\b/i;
@@ -124,16 +130,24 @@ export async function POST(req: Request) {
   const shownTips = sanitizeStrings(body.shown_tips, 30, 220);
   const shownTipSet = new Set(shownTips.map((t) => t.toLowerCase().trim()));
   const wantsMoreTips = MORE_TIPS_RE.test(query);
+  const concernMode = autoDetect ? "auto" : "manual";
 
-  const { matches, inConcern, corrections, correctedQuery } = retrieve(
-    query,
-    body.concern,
-    autoDetect
-  );
+  const {
+    matches,
+    inConcern,
+    corrections,
+    normalizations,
+    correctedQuery,
+    matchDetails,
+    topScore,
+    closestCandidate,
+    filteredTokens,
+  } = retrieve(query, body.concern, autoDetect);
 
   // Case A: Direct KB match (supports fresh topic or topic shift with conversation context)
   if (matches.length > 0) {
     let answer = matches[0].content;
+    let generation: "gemini" | "kb_fallback" = "kb_fallback";
 
     try {
       const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -157,8 +171,28 @@ export async function POST(req: Request) {
       });
 
       const text = res.text?.trim();
-      if (text?.startsWith("UNKNOWN")) return NextResponse.json(UNKNOWN); // Guardrail 2
-      if (text) answer = text;
+      if (text?.startsWith("UNKNOWN")) {
+        return NextResponse.json(
+          makeUnknown({
+            mode: "blocked_guardrail_2",
+            threshold: THRESHOLD,
+            top_score: topScore,
+            guardrail_1: "passed",
+            guardrail_2: "blocked",
+            generation: "gemini",
+            concern_mode: concernMode,
+            selected_concern: body.concern,
+            corrections,
+            normalizations,
+            filtered_tokens: filteredTokens,
+            matched_entries: matchDetails,
+          })
+        );
+      }
+      if (text) {
+        answer = text;
+        generation = "gemini";
+      }
     } catch (err) {
       console.error("Gemini failed, returning knowledge base text", err);
     }
@@ -186,11 +220,30 @@ export async function POST(req: Request) {
     const codes = [...new Set(matches[0].sdg_codes)];
     const did_you_mean = buildDidYouMean(corrections);
 
+    const evidence: RetrievalEvidence = {
+      mode: "direct",
+      threshold: THRESHOLD,
+      top_score: topScore,
+      guardrail_1: "passed",
+      guardrail_2: "passed",
+      generation,
+      concern_mode: concernMode,
+      selected_concern: body.concern,
+      corrections,
+      normalizations,
+      filtered_tokens: filteredTokens,
+      matched_entries: matchDetails,
+      ...(wantsMoreTips && shownTipSet.size > 0
+        ? { shown_tips_excluded: shownTipSet.size }
+        : {}),
+    };
+
     const response: ChatResponse & {
       detected_domain: Concern;
       source_ids: string[];
       corrections?: Correction[];
       did_you_mean?: string;
+      evidence: RetrievalEvidence;
     } = {
       is_known: true,
       answer,
@@ -200,6 +253,7 @@ export async function POST(req: Request) {
       source_ids: matches.map((m) => m.id),
       detected_domain: matches[0].category,
       ...(corrections.length ? { corrections, did_you_mean } : {}),
+      evidence,
     };
 
     return NextResponse.json(response);
@@ -211,7 +265,22 @@ export async function POST(req: Request) {
     prevEntries.length > 0 && (wantsMoreTips || FOLLOWUP_RE.test(query));
 
   if (!isFollowUp) {
-    return NextResponse.json(UNKNOWN); // Guardrail 1
+    return NextResponse.json(
+      makeUnknown({
+        mode: "blocked_no_match",
+        threshold: THRESHOLD,
+        top_score: topScore,
+        guardrail_1: "blocked",
+        guardrail_2: "skipped",
+        generation: "none",
+        concern_mode: concernMode,
+        selected_concern: body.concern,
+        corrections,
+        normalizations,
+        filtered_tokens: filteredTokens,
+        matched_entries: closestCandidate ? [closestCandidate] : [],
+      })
+    );
   }
 
   const primaryPrev = prevEntries[0];
@@ -223,7 +292,6 @@ export async function POST(req: Request) {
   const candidateEntries = [...prevEntries, ...related];
   const unseen = collectUnseenTips(candidateEntries, shownTipSet);
 
-  // Choose the entries that supply the new tips (for "more tips") or keep previous entries for explanations.
   const pickedTipItems = unseen.slice(0, wantsMoreTips ? 4 : 3);
   let contextEntries: KBEntry[] = prevEntries;
   if (wantsMoreTips && pickedTipItems.length > 0) {
@@ -237,11 +305,27 @@ export async function POST(req: Request) {
   }
 
   const allTipsShown = wantsMoreTips && pickedTipItems.length === 0;
+  const followMode: RetrievalEvidence["mode"] = allTipsShown
+    ? "more_tips_exhausted"
+    : wantsMoreTips
+      ? "more_tips"
+      : "followup";
+
   let answer = allTipsShown
     ? `You have already seen the verified tips for ${primaryPrev.category} in our knowledge base. Ask about another area like electricity savings, waste management, recycling, or climate change for more ideas.`
     : wantsMoreTips
       ? `Here are ${pickedTipItems.length} more verified ways to help with ${contextEntries[0].category.toLowerCase()}, building on ${primaryPrev.topic}.`
       : primaryPrev.content;
+
+  let generation: "gemini" | "kb_fallback" = "kb_fallback";
+
+  const contextEvidenceEntries = contextEntries.map((e) => ({
+    id: e.id,
+    topic: e.topic,
+    category: e.category,
+    score: null,
+    matched_terms: ["inherited context"],
+  }));
 
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -275,8 +359,30 @@ export async function POST(req: Request) {
     });
 
     const text = res.text?.trim();
-    if (text?.startsWith("UNKNOWN")) return NextResponse.json(UNKNOWN); // Guardrail 2
-    if (text) answer = text;
+    if (text?.startsWith("UNKNOWN")) {
+      return NextResponse.json(
+        makeUnknown({
+          mode: "blocked_guardrail_2",
+          threshold: THRESHOLD,
+          top_score: topScore,
+          guardrail_1: "passed",
+          guardrail_2: "blocked",
+          generation: "gemini",
+          concern_mode: concernMode,
+          selected_concern: body.concern,
+          corrections,
+          normalizations,
+          filtered_tokens: filteredTokens,
+          matched_entries: contextEvidenceEntries,
+          follow_up_parent_ids: prevEntries.map((e) => e.id),
+          shown_tips_excluded: shownTipSet.size,
+        })
+      );
+    }
+    if (text) {
+      answer = text;
+      generation = "gemini";
+    }
   } catch (err) {
     console.error("Gemini follow-up failed, returning KB text", err);
   }
@@ -284,10 +390,28 @@ export async function POST(req: Request) {
   const sdgSource = contextEntries[0] ?? primaryPrev;
   const codes = [...new Set(sdgSource.sdg_codes)];
 
+  const evidence: RetrievalEvidence = {
+    mode: followMode,
+    threshold: THRESHOLD,
+    top_score: topScore,
+    guardrail_1: "passed",
+    guardrail_2: "passed",
+    generation,
+    concern_mode: concernMode,
+    selected_concern: body.concern,
+    corrections,
+    normalizations,
+    filtered_tokens: filteredTokens,
+    matched_entries: contextEvidenceEntries,
+    follow_up_parent_ids: prevEntries.map((e) => e.id),
+    shown_tips_excluded: shownTipSet.size,
+  };
+
   const response: ChatResponse & {
     detected_domain: Concern;
     source_ids: string[];
     is_followup: boolean;
+    evidence: RetrievalEvidence;
   } = {
     is_known: true,
     is_followup: true,
@@ -297,6 +421,7 @@ export async function POST(req: Request) {
     sources: contextEntries.map((m) => `${m.topic} (${m.id})`),
     source_ids: contextEntries.map((m) => m.id),
     detected_domain: sdgSource.category,
+    evidence,
   };
 
   return NextResponse.json(response);
