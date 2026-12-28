@@ -222,3 +222,28 @@ export function retrieve(query: string, concern: Concern, autoDetect = false) {
 
   return { matches, inConcern, corrections, correctedQuery };
 }
+
+export function getEntriesByIds(ids: string[]): KBEntry[] {
+  const byId = new Map(KB.map((e) => [e.id, e]));
+  const result: KBEntry[] = [];
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    const entry = byId.get(id);
+    if (entry) {
+      result.push(entry);
+      seen.add(id);
+    }
+  }
+  return result;
+}
+
+export function getRelatedEntries(
+  primary: KBEntry,
+  excludeIds: Set<string>,
+  limit = 6
+): KBEntry[] {
+  return KB.filter(
+    (e) => e.category === primary.category && !excludeIds.has(e.id)
+  ).slice(0, limit);
+}

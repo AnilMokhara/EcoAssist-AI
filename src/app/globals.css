@@ -976,3 +976,20 @@ body {
 .scope-try-row .greeting-chips {
   margin-top: 0;
 }
+
+/* === Follow-up Pill (Light Mint Theme) === */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.followup-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid rgba(21, 128, 61, 0.25);
+}

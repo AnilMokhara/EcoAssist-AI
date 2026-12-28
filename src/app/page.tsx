@@ -10,9 +10,11 @@ interface ChatResponse {
   sdg_tags?: Array<string | { code?: string; name?: string }>;
   sdg_codes?: string[];
   sources?: Array<string | { title?: string; name?: string; topic?: string }>;
+  source_ids?: string[];
   is_known?: boolean;
   is_unknown?: boolean;
   is_error?: boolean;
+  is_followup?: boolean;
   status?: string;
   detected_item?: string;
   detected_domain?: string;
@@ -52,7 +54,7 @@ const DOMAIN_KEYWORDS: Record<Concern, string[]> = {
     "water", "tap", "taps", "leak", "leaking", "faucet", "drip", "shower",
     "bath", "bucket", "rainwater", "harvest", "harvesting", "groundwater",
     "laundry", "washing machine", "irrigation", "garden", "greywater",
-    "aerator", "flush", "pipes", "sdg 6",
+    "wastewater", "aerator", "flush", "pipes", "sdg 6",
   ],
   "Electricity Savings": [
     "electricity", "electric", "power", "bill", "energy", "led", "bulb", "bulbs",
@@ -85,6 +87,75 @@ const normalizeText = (s: string) =>
   s.toLowerCase().replace(/\bsdg(\d+)\b/g, "sdg $1");
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function extractSourceIds(data?: ChatResponse): string[] {
+  if (!data) return [];
+  if (Array.isArray(data.source_ids) && data.source_ids.length > 0) {
+    return data.source_ids;
+  }
+  const ids: string[] = [];
+  for (const s of data.sources || []) {
+    const label = typeof s === "string" ? s : s.title || s.name || s.topic || "";
+    const match = label.match(/\(([^()]+)\)\s*$/);
+    if (match?.[1]) ids.push(match[1].trim());
+  }
+  return ids;
+}
+
+function buildConversationContext(thread: ChatMessage[]) {
+  const history = thread
+    .filter((m) =>
+      m.role === "user"
+        ? Boolean(m.text)
+        : Boolean(m.data && !m.data.is_greeting && !m.data.is_error)
+    )
+    .slice(-6)
+    .map((m) => ({
+      role: m.role,
+      text: (m.role === "user" ? m.text || "" : m.data?.answer || "").slice(
+        0,
+        320
+      ),
+    }));
+
+  let lastSourceIds: string[] = [];
+  let lastDomain = "";
+  const shownTips: string[] = [];
+  const seenTips = new Set<string>();
+
+  for (let i = thread.length - 1; i >= 0; i--) {
+    const m = thread[i];
+    if (
+      m.role === "bot" &&
+      m.data &&
+      m.data.is_known !== false &&
+      !m.data.is_greeting &&
+      !m.data.is_error
+    ) {
+      if (!lastSourceIds.length) {
+        const ids = extractSourceIds(m.data);
+        if (ids.length) {
+          lastSourceIds = ids;
+          lastDomain = m.data.detected_domain || m.domain || "";
+        }
+      }
+      for (const tip of m.data.recommendations || []) {
+        const key = tip.toLowerCase().trim();
+        if (key && !seenTips.has(key)) {
+          seenTips.add(key);
+          shownTips.push(tip);
+        }
+      }
+    }
+  }
+
+  return {
+    history,
+    last_source_ids: lastSourceIds,
+    last_domain: lastDomain,
+    shown_tips: shownTips.slice(0, 30),
+  };
+}
 
 function damerauDist(a: string, b: string): number {
   const la = a.length;
@@ -308,6 +379,7 @@ export default function HomePage() {
       return;
     }
 
+    const ctx = buildConversationContext(messages);
     const isAuto = selectedConcern === "Auto";
     const clientGuess = isAuto ? detectDomain(query) : selectedConcern;
     const requestConcern: Concern = clientGuess ?? CONCERNS[0];
@@ -316,7 +388,9 @@ export default function HomePage() {
       isAuto
         ? clientGuess
           ? `Detected: ${clientGuess}`
-          : "Checking knowledge base..."
+          : ctx.last_domain
+            ? `Continuing: ${ctx.last_domain}`
+            : "Checking knowledge base..."
         : `Selected: ${selectedConcern}`
     );
     setInput("");
@@ -331,6 +405,9 @@ export default function HomePage() {
           query,
           concern: requestConcern,
           auto_detect: isAuto,
+          history: ctx.history,
+          last_source_ids: ctx.last_source_ids,
+          shown_tips: ctx.shown_tips,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -339,7 +416,7 @@ export default function HomePage() {
       const resolvedDomain =
         data.is_known === false
           ? ""
-          : data.detected_domain || clientGuess || "";
+          : data.detected_domain || clientGuess || ctx.last_domain || "";
 
       setDomainBadge(
         data.is_known === false
@@ -709,8 +786,13 @@ export default function HomePage() {
                   if (selectedConcern === "Auto") {
                     const guessed =
                       val.trim().length > 2 ? detectDomain(val) : null;
+                    const activeCtx = buildConversationContext(messages);
                     setDomainBadge(
-                      guessed ? `Detected: ${guessed}` : "Auto-detecting domain"
+                      guessed
+                        ? `Detected: ${guessed}`
+                        : activeCtx.last_domain
+                          ? `Continuing: ${activeCtx.last_domain}`
+                          : "Auto-detecting domain"
                     );
                   }
                 }}
@@ -720,7 +802,7 @@ export default function HomePage() {
                     handleSubmit(input);
                   }
                 }}
-                placeholder="Ask a sustainability question or scan an item..."
+                placeholder="Ask a sustainability question, follow up, or scan an item..."
               />
               <button
                 type="submit"
@@ -805,8 +887,13 @@ function BotMessage({
         }`}
       >
         {isOutOfScope && <span className="scope-pill">Sustainability Scope</span>}
-        {!isUnknown && domain && (
-          <span className="detected-pill">{domain}</span>
+        {!isUnknown && (domain || data.is_followup) && (
+          <div className="pill-row">
+            {domain && <span className="detected-pill">{domain}</span>}
+            {data.is_followup && (
+              <span className="followup-pill">Follow-up</span>
+            )}
+          </div>
         )}
         {!isUnknown && data.did_you_mean && (
           <div className="did-you-mean">{data.did_you_mean}</div>
@@ -835,7 +922,9 @@ function BotMessage({
           Array.isArray(data.recommendations) &&
           data.recommendations.length > 0 && (
             <div className="tips-block">
-              <div className="tips-title">Practical Tips</div>
+              <div className="tips-title">
+                {data.is_followup ? "More Practical Tips" : "Practical Tips"}
+              </div>
               <ul className="tips-list">
                 {data.recommendations.map((tip, i) => (
                   <li key={i}>{tip}</li>
