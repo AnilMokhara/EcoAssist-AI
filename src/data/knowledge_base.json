@@ -3,676 +3,1288 @@
     "id": "water-01",
     "category": "Water Conservation",
     "topic": "Fixing leaking taps",
-    "keywords": ["water", "leak", "tap", "faucet", "drip", "washer", "pipe", "waste"],
+    "keywords": [
+      "water",
+      "leak",
+      "tap",
+      "faucet",
+      "drip",
+      "washer",
+      "pipe",
+      "waste"
+    ],
     "content": "A dripping tap wastes significant water continuously every day. Even a slow drip can lose hundreds of liters per month. Inspecting taps regularly and replacing worn rubber washers or O-rings usually stops the leak quickly and lowers household water consumption.",
     "practical_tips": [
       "Check taps, pipes, and toilet flushes for leaks monthly",
       "Replace worn rubber washers or seals promptly",
       "Turn off the main water valve before making simple repairs"
     ],
-    "sdg_codes": ["SDG6", "SDG12"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG12"
+    ]
   },
   {
     "id": "water-02",
     "category": "Water Conservation",
     "topic": "Rainwater harvesting",
-    "keywords": ["rainwater", "harvest", "rooftop", "groundwater", "monsoon", "tank", "recharge"],
+    "keywords": [
+      "rainwater",
+      "harvest",
+      "rooftop",
+      "groundwater",
+      "monsoon",
+      "tank",
+      "recharge"
+    ],
     "content": "Rooftop rainwater harvesting collects rain runoff from roofs through gutters and downpipes, storing it in tanks or directing it into underground recharge pits. This replenishes local groundwater tables, reduces urban flooding during monsoons, and provides a backup water supply for non-potable uses.",
     "practical_tips": [
       "Direct roof runoff into a storage tank or recharge pit",
       "Clean roof surfaces and gutters before the monsoon season",
       "Install a simple mesh filter to block leaves and debris"
     ],
-    "sdg_codes": ["SDG6", "SDG11"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG11"
+    ]
   },
   {
     "id": "water-03",
     "category": "Water Conservation",
     "topic": "Taking short showers",
-    "keywords": ["shower", "bath", "water", "minutes", "save", "bucket", "bathroom"],
+    "keywords": [
+      "shower",
+      "bath",
+      "water",
+      "minutes",
+      "save",
+      "bucket",
+      "bathroom"
+    ],
     "content": "Long showers use large volumes of clean water and extra energy if the water is heated. Cutting shower time to around five minutes or using a bucket instead of a running shower can save tens of liters of water per person every day.",
     "practical_tips": [
       "Keep showers under five minutes by using a timer",
       "Turn off the tap while soaping up or shampooing",
       "Use a bucket and mug instead of a continuous shower"
     ],
-    "sdg_codes": ["SDG6", "SDG12"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG12"
+    ]
   },
   {
     "id": "water-04",
     "category": "Water Conservation",
     "topic": "Full laundry loads",
-    "keywords": ["laundry", "washing machine", "clothes", "load", "water", "wash", "rinse"],
+    "keywords": [
+      "laundry",
+      "washing machine",
+      "clothes",
+      "load",
+      "water",
+      "wash",
+      "rinse"
+    ],
     "content": "Running a washing machine with only a few items consumes nearly as much water and electricity as a full cycle. Waiting until you have a full load maximizes water efficiency, reduces detergent discharge, and lowers both water and energy bills over time.",
     "practical_tips": [
       "Wait until you have a full load before running the machine",
       "Select the shortest wash cycle suited for lightly soiled clothes",
       "Adjust the water level setting manually when washing smaller loads"
     ],
-    "sdg_codes": ["SDG6", "SDG12"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG12"
+    ]
   },
   {
     "id": "water-05",
     "category": "Water Conservation",
     "topic": "Efficient irrigation",
-    "keywords": ["irrigation", "garden", "plants", "watering", "drip", "soil", "evaporation"],
+    "keywords": [
+      "irrigation",
+      "garden",
+      "plants",
+      "watering",
+      "drip",
+      "soil",
+      "evaporation"
+    ],
     "content": "Watering plants during the hot afternoon causes heavy evaporation before roots can absorb moisture. Using drip irrigation or watering early in the morning or late evening delivers water directly to the root zone, keeping plants healthier while cutting outdoor water waste.",
     "practical_tips": [
       "Water gardens early in the morning or after sunset",
       "Use drip lines or a watering can instead of a running hose",
       "Add mulch around plants to keep soil moist longer"
     ],
-    "sdg_codes": ["SDG6", "SDG11"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG11"
+    ]
   },
   {
     "id": "water-06",
     "category": "Water Conservation",
     "topic": "Greywater reuse",
-    "keywords": ["greywater", "reuse", "recycle", "sinks", "laundry", "garden", "flush"],
+    "keywords": [
+      "greywater",
+      "reuse",
+      "recycle",
+      "sinks",
+      "laundry",
+      "garden",
+      "flush",
+      "wastewater",
+      "waste water",
+      "graywater",
+      "grey water",
+      "water reuse",
+      "water"
+    ],
     "content": "Greywater is relatively clean wastewater from bathroom sinks, showers, and washing machines, excluding toilet sewage. With basic filtration and mild biodegradable soaps, greywater can be safely reused for watering non-edible plants, cleaning outdoor floors, or flushing toilets, lowering freshwater demand.",
     "practical_tips": [
       "Collect rinse water from washing vegetables to water potted plants",
       "Use biodegradable soaps if reusing sink or laundry water outdoors",
       "Never store untreated greywater for more than 24 hours"
     ],
-    "sdg_codes": ["SDG6", "SDG12"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG12"
+    ]
   },
   {
     "id": "water-07",
     "category": "Water Conservation",
     "topic": "Low-flow fixtures",
-    "keywords": ["low-flow", "aerator", "showerhead", "faucet", "tap", "flush", "fixture"],
+    "keywords": [
+      "low-flow",
+      "aerator",
+      "showerhead",
+      "faucet",
+      "tap",
+      "flush",
+      "fixture"
+    ],
     "content": "Low-flow showerheads, faucet aerators, and dual-flush toilets mix air into the water stream or limit peak flow rates while keeping steady pressure. Installing these affordable fixtures can cut indoor water usage substantially without changing your daily comfort or habits.",
     "practical_tips": [
       "Fit inexpensive aerators onto kitchen and bathroom taps",
       "Upgrade old showerheads to low-flow models",
       "Use the half-flush button on dual-flush toilets for liquid waste"
     ],
-    "sdg_codes": ["SDG6", "SDG11"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG11"
+    ]
   },
   {
     "id": "elec-01",
     "category": "Electricity Savings",
     "topic": "LED lighting",
-    "keywords": ["electricity", "led", "bulb", "light", "bill", "power", "energy"],
+    "keywords": [
+      "electricity",
+      "led",
+      "bulb",
+      "light",
+      "bill",
+      "power",
+      "energy"
+    ],
     "content": "LED bulbs use far less electricity than traditional incandescent or fluorescent bulbs while lasting significantly longer. They also produce much less waste heat, making them safer and cooler for indoor spaces. Switching household lighting to LEDs directly cuts monthly electricity bills.",
     "practical_tips": [
       "Replace incandescent and old CFL bulbs with LEDs",
       "Turn off lights whenever leaving an empty room",
       "Keep windows clear to maximize free daytime light"
     ],
-    "sdg_codes": ["SDG7", "SDG13"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG13"
+    ]
   },
   {
     "id": "elec-02",
     "category": "Electricity Savings",
     "topic": "Standby power",
-    "keywords": ["standby", "vampire", "phantom", "charger", "plug", "switch off", "power", "bill"],
+    "keywords": [
+      "standby",
+      "vampire",
+      "phantom",
+      "charger",
+      "plug",
+      "switch off",
+      "power",
+      "bill"
+    ],
     "content": "Many electronics such as televisions, chargers, microwaves, and computers continue drawing small amounts of electricity even when turned off with a remote. This standby or phantom load adds up across a home over the year, quietly increasing energy use and utility bills.",
     "practical_tips": [
       "Switch off wall sockets when appliances are not in use",
       "Unplug phone and laptop chargers once devices finish charging",
       "Plug clustered devices into one power strip to switch off together"
     ],
-    "sdg_codes": ["SDG7", "SDG12"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG12"
+    ]
   },
   {
     "id": "elec-03",
     "category": "Electricity Savings",
     "topic": "AC temperature settings",
-    "keywords": ["ac", "air conditioner", "temperature", "cooling", "electricity", "bill", "fan", "power"],
+    "keywords": [
+      "ac",
+      "air conditioner",
+      "temperature",
+      "cooling",
+      "electricity",
+      "bill",
+      "fan",
+      "power"
+    ],
     "content": "Setting an air conditioner too low forces the compressor to work much harder and consumes extra power. Raising the thermostat to around 24°C to 26°C while running a ceiling fan maintains comfortable cooling and significantly lowers electricity consumption during hot weather.",
     "practical_tips": [
       "Set your AC thermostat to 24°C–26°C instead of 18°C",
       "Use a ceiling fan alongside the AC to circulate cool air",
       "Clean AC air filters regularly for efficient airflow"
     ],
-    "sdg_codes": ["SDG7", "SDG13"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG13"
+    ]
   },
   {
     "id": "elec-04",
     "category": "Electricity Savings",
     "topic": "Star-rated appliances",
-    "keywords": ["star rating", "bee", "appliance", "refrigerator", "ac", "energy efficient", "electricity", "bill"],
+    "keywords": [
+      "star rating",
+      "bee",
+      "appliance",
+      "refrigerator",
+      "ac",
+      "energy efficient",
+      "electricity",
+      "bill"
+    ],
     "content": "Energy star-rated appliances use significantly less electricity than older unrated models to deliver the same cooling or heating performance. Checking the BEE star label before buying air conditioners, refrigerators, or washing machines helps lower long-term power consumption and household electricity bills.",
     "practical_tips": [
       "Look for 4-star or 5-star BEE ratings when buying new appliances",
       "Replace aging high-wattage appliances with inverter-based models",
       "Compare annual kilowatt-hour consumption labels before purchasing"
     ],
-    "sdg_codes": ["SDG7", "SDG12"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG12"
+    ]
   },
   {
     "id": "elec-05",
     "category": "Electricity Savings",
     "topic": "Natural light and fans",
-    "keywords": ["natural light", "daylight", "window", "fan", "ceiling fan", "ventilation", "electricity", "power"],
+    "keywords": [
+      "natural light",
+      "daylight",
+      "window",
+      "fan",
+      "ceiling fan",
+      "ventilation",
+      "electricity",
+      "power"
+    ],
     "content": "Opening windows and curtains during the day reduces the need for electric lights and air conditioning. Ceiling fans consume a fraction of the power used by air conditioners while providing steady air circulation and cross-ventilation that keeps rooms cooler naturally.",
     "practical_tips": [
       "Open blinds and curtains to use sunlight instead of indoor lamps",
       "Use cross-ventilation by opening opposite windows in the evening",
       "Run ceiling fans instead of air conditioners during mild weather"
     ],
-    "sdg_codes": ["SDG7", "SDG13"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG13"
+    ]
   },
   {
     "id": "elec-06",
     "category": "Electricity Savings",
     "topic": "Rooftop solar",
-    "keywords": ["solar", "rooftop", "panels", "renewable", "electricity", "net metering", "bill", "sun"],
+    "keywords": [
+      "solar",
+      "rooftop",
+      "panels",
+      "renewable",
+      "electricity",
+      "net metering",
+      "bill",
+      "sun"
+    ],
     "content": "Rooftop solar photovoltaic systems convert sunlight directly into clean electricity for home use, reducing dependence on coal-powered grid energy. With net metering, excess daytime electricity can be exported back to the utility grid to offset evening usage and monthly bills.",
     "practical_tips": [
       "Assess roof shade and orientation before installing solar panels",
       "Keep solar panels clean from dust to maintain peak output",
       "Ask your local electricity provider about rooftop net-metering credits"
     ],
-    "sdg_codes": ["SDG7", "SDG13"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG13"
+    ]
   },
   {
     "id": "elec-07",
     "category": "Electricity Savings",
     "topic": "Refrigerator use",
-    "keywords": ["fridge", "refrigerator", "cooling", "door", "electricity", "food", "power", "bill"],
+    "keywords": [
+      "fridge",
+      "refrigerator",
+      "cooling",
+      "door",
+      "electricity",
+      "food",
+      "power",
+      "bill"
+    ],
     "content": "Refrigerators run continuously around the clock, making them one of the largest electricity users in a home. Leaving the door open, storing hot food inside, or placing the fridge right against a hot wall forces the compressor to work harder and waste energy.",
     "practical_tips": [
       "Let cooked food cool to room temperature before refrigerating",
       "Keep the fridge door closed tightly and check rubber seals regularly",
       "Leave a few inches of gap behind the fridge for proper airflow"
     ],
-    "sdg_codes": ["SDG7", "SDG12"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG12"
+    ]
   },
   {
     "id": "waste-01",
     "category": "Waste Management",
     "topic": "Wet and dry segregation",
-    "keywords": ["segregation", "wet waste", "dry waste", "bin", "garbage", "trash", "separate", "organic"],
+    "keywords": [
+      "segregation",
+      "wet waste",
+      "dry waste",
+      "bin",
+      "garbage",
+      "trash",
+      "separate",
+      "organic"
+    ],
     "content": "Separating waste at the source into wet organic waste and dry recyclable waste prevents clean paper, plastic, and metal from getting contaminated. Proper segregation allows wet waste to be composted cleanly while dry waste goes straight to recycling facilities instead of landfills.",
     "practical_tips": [
       "Keep two separate bins at home: green for wet, blue for dry",
       "Put food scraps and garden trimmings in the wet waste bin",
       "Rinse and dry plastics, glass, and metals before tossing into dry waste"
     ],
-    "sdg_codes": ["SDG11", "SDG12"]
+    "sdg_codes": [
+      "SDG11",
+      "SDG12"
+    ]
   },
   {
     "id": "waste-02",
     "category": "Waste Management",
     "topic": "Composting",
-    "keywords": ["compost", "kitchen waste", "food scraps", "organic", "soil", "manure", "fertilizer", "bin"],
+    "keywords": [
+      "compost",
+      "kitchen waste",
+      "food scraps",
+      "organic",
+      "soil",
+      "manure",
+      "fertilizer",
+      "bin"
+    ],
     "content": "Composting turns kitchen vegetable peels, fruit scraps, coffee grounds, and dry leaves into nutrient-rich soil conditioner through natural decomposition. Diverting organic waste from landfills prevents methane emissions while producing free fertilizer for home gardens and potted plants.",
     "practical_tips": [
       "Layer wet kitchen scraps with dry leaves or shredded cardboard",
       "Turn the compost pile weekly to let oxygen speed up breakdown",
       "Avoid adding meat, dairy, or oily cooked food to small home bins"
     ],
-    "sdg_codes": ["SDG11", "SDG12"]
+    "sdg_codes": [
+      "SDG11",
+      "SDG12"
+    ]
   },
   {
     "id": "waste-03",
     "category": "Waste Management",
     "topic": "E-waste disposal",
-    "keywords": ["e-waste", "electronic", "old phone", "laptop", "charger", "battery", "recycle", "dispose"],
+    "keywords": [
+      "e-waste",
+      "electronic",
+      "old phone",
+      "laptop",
+      "charger",
+      "battery",
+      "recycle",
+      "dispose"
+    ],
     "content": "Discarded electronics such as old phones, laptops, cables, and chargers contain toxic heavy metals like lead and mercury alongside recoverable gold and copper. Throwing e-waste in regular garbage contaminates soil and water, so it must go to authorized e-waste collection centers.",
     "practical_tips": [
       "Back up and factory-reset old phones before recycling or donating",
       "Drop off broken electronics at authorized e-waste collection points",
       "Use manufacturer take-back programs when upgrading devices"
     ],
-    "sdg_codes": ["SDG11", "SDG12", "SDG6"]
+    "sdg_codes": [
+      "SDG11",
+      "SDG12",
+      "SDG6"
+    ]
   },
   {
     "id": "waste-04",
     "category": "Waste Management",
     "topic": "Hazardous household waste",
-    "keywords": ["hazardous", "paint", "chemical", "medicine", "pesticide", "toxic", "dispose", "waste"],
+    "keywords": [
+      "hazardous",
+      "paint",
+      "chemical",
+      "medicine",
+      "pesticide",
+      "toxic",
+      "dispose",
+      "waste"
+    ],
     "content": "Household items like paints, solvents, pesticides, expired medicines, and strong cleaning chemicals can pollute drinking water and harm sanitation workers if dumped in drains or regular trash. They should be stored safely in original labeled containers and handed over to special collection drives.",
     "practical_tips": [
       "Never pour leftover paint, oil, or harsh chemicals down the sink",
       "Return expired medicines to pharmacy take-back boxes if available",
       "Keep hazardous products sealed and separated from regular dry waste"
     ],
-    "sdg_codes": ["SDG6", "SDG11", "SDG12"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG11",
+      "SDG12"
+    ]
   },
   {
     "id": "waste-05",
     "category": "Waste Management",
     "topic": "Reducing food waste",
-    "keywords": ["food waste", "leftovers", "grocery", "meal plan", "spoil", "save food", "kitchen"],
+    "keywords": [
+      "food waste",
+      "leftovers",
+      "grocery",
+      "meal plan",
+      "spoil",
+      "save food",
+      "kitchen"
+    ],
     "content": "Wasting food wastes all the water, land, and energy used to grow, transport, and cook it. Planning meals ahead, storing produce properly, and creatively reusing leftovers cuts household trash, saves money on groceries, and reduces methane from decomposing food in landfills.",
     "practical_tips": [
       "Plan weekly meals and make a shopping list before buying groceries",
       "Store older items at the front of the fridge to use them first",
       "Freeze extra cooked portions or ripe fruit before they spoil"
     ],
-    "sdg_codes": ["SDG12", "SDG11"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG11"
+    ]
   },
   {
     "id": "waste-06",
     "category": "Waste Management",
     "topic": "Why not to burn waste",
-    "keywords": ["burn waste", "open burning", "smoke", "trash", "plastic", "air pollution", "health", "garbage"],
+    "keywords": [
+      "burn waste",
+      "open burning",
+      "smoke",
+      "trash",
+      "plastic",
+      "air pollution",
+      "health",
+      "garbage"
+    ],
     "content": "Openly burning household garbage, leaves, or plastics releases fine particulate matter and toxic gases like dioxins directly into the air. Breathing this smoke harms lungs and worsens urban air quality, while ash residues can wash into local waterways and contaminate soil.",
     "practical_tips": [
       "Compost dry garden leaves instead of burning them outdoors",
       "Hand over dry plastics and paper to municipal waste collectors",
       "Report illegal open waste burning to your local civic body"
     ],
-    "sdg_codes": ["SDG11", "SDG12"]
+    "sdg_codes": [
+      "SDG11",
+      "SDG12"
+    ]
   },
   {
     "id": "waste-07",
     "category": "Waste Management",
     "topic": "Single-use items",
-    "keywords": ["single-use", "plastic bag", "straw", "cup", "disposable", "reusable", "bottle", "cutlery"],
+    "keywords": [
+      "single-use",
+      "plastic bag",
+      "straw",
+      "cup",
+      "disposable",
+      "reusable",
+      "bottle",
+      "cutlery"
+    ],
     "content": "Single-use plastics such as disposable bags, cups, straws, and cutlery are used for minutes but persist in the environment for centuries, clogging drains and harming wildlife. Replacing them with durable, washable alternatives is one of the fastest ways to shrink daily waste.",
     "practical_tips": [
       "Carry a cloth tote bag and a reusable water bottle everywhere",
       "Refuse plastic straws and disposable cutlery when ordering takeaway",
       "Store leftovers in glass or steel containers instead of plastic wrap"
     ],
-    "sdg_codes": ["SDG12", "SDG11"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG11"
+    ]
   },
   {
     "id": "recy-01",
     "category": "Recycling",
     "topic": "Plastic types",
-    "keywords": ["plastic", "bottles", "pet", "hdpe", "resin code", "recycle", "number", "sorting"],
+    "keywords": [
+      "plastic",
+      "bottles",
+      "pet",
+      "hdpe",
+      "resin code",
+      "recycle",
+      "number",
+      "sorting"
+    ],
     "content": "Plastics are labeled with resin codes numbered 1 through 7 inside a triangle. Clear beverage bottles (PET, #1) and sturdy jugs (HDPE, #2) are the most widely recycled plastics. Always check local recycling rules before placing soft films or mixed plastics in curbside bins.",
     "practical_tips": [
       "Look for recycling numbers #1 (PET) and #2 (HDPE) on containers",
       "Rinse and crush plastic bottles to save space in the dry bin",
       "Avoid putting thin plastic bags in curbside recycling unless accepted"
     ],
-    "sdg_codes": ["SDG12", "SDG11"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG11"
+    ]
   },
   {
     "id": "recy-02",
     "category": "Recycling",
     "topic": "Paper and cardboard",
-    "keywords": ["paper", "cardboard", "box", "newspaper", "notebook", "recycle", "flatten", "carton"],
+    "keywords": [
+      "paper",
+      "cardboard",
+      "box",
+      "newspaper",
+      "notebook",
+      "recycle",
+      "flatten",
+      "carton"
+    ],
     "content": "Clean, dry paper and corrugated cardboard can be recycled several times into new packaging, tissue, or notebooks, saving trees and water. However, paper soaked in grease, oil, or food residue—such as soiled pizza boxes—cannot be processed in standard paper mills.",
     "practical_tips": [
       "Flatten cardboard shipping boxes before storing them for collection",
       "Keep newspapers and office paper dry and free of food stains",
       "Tear off greasy sections of pizza boxes and compost them instead"
     ],
-    "sdg_codes": ["SDG12", "SDG11"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG11"
+    ]
   },
   {
     "id": "recy-03",
     "category": "Recycling",
     "topic": "Glass recycling",
-    "keywords": ["glass", "bottle", "jar", "recycle", "broken", "container", "reuse"],
+    "keywords": [
+      "glass",
+      "bottle",
+      "jar",
+      "recycle",
+      "broken",
+      "container",
+      "reuse"
+    ],
     "content": "Glass bottles and food jars can be recycled endlessly without losing purity or strength. Recycling glass requires less energy than melting raw sand and reduces landfill volume. Window panes, mirrors, and light bulbs melt at different temperatures and should not mix with container glass.",
     "practical_tips": [
       "Rinse food jars and glass bottles before putting them in recycling",
       "Keep mirrors, ceramics, and light bulbs out of glass bottle bins",
       "Reuse sturdy glass jars at home for storing grains or spices"
     ],
-    "sdg_codes": ["SDG12"]
+    "sdg_codes": [
+      "SDG12"
+    ]
   },
   {
     "id": "recy-04",
     "category": "Recycling",
     "topic": "Metal recycling",
-    "keywords": ["metal", "aluminum", "can", "steel", "tin", "scrap", "recycle", "foil"],
+    "keywords": [
+      "metal",
+      "aluminum",
+      "can",
+      "steel",
+      "tin",
+      "scrap",
+      "recycle",
+      "foil"
+    ],
     "content": "Aluminum cans, steel food tins, and clean scrap metals can be recycled repeatedly with very little energy compared to mining fresh ore. Recycling a single aluminum can saves enough energy to keep a laptop running for hours while cutting industrial greenhouse gas emissions.",
     "practical_tips": [
       "Rinse soda cans and food tins before placing them in dry waste",
       "Flatten clean aluminum cans to save storage space at home",
       "Bundle clean aluminum foil into a ball before recycling if accepted"
     ],
-    "sdg_codes": ["SDG12", "SDG11"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG11"
+    ]
   },
   {
     "id": "recy-05",
     "category": "Recycling",
     "topic": "Battery recycling",
-    "keywords": ["battery", "batteries", "lithium", "aa", "rechargeable", "dispose", "recycle", "toxic"],
+    "keywords": [
+      "battery",
+      "batteries",
+      "lithium",
+      "aa",
+      "rechargeable",
+      "dispose",
+      "recycle",
+      "toxic"
+    ],
     "content": "Household alkaline, lithium-ion, and rechargeable batteries contain corrosive chemicals and heavy metals that can leak into soil or spark fires inside garbage trucks. Batteries should never go into regular trash or recycling bins; take them to dedicated e-waste or battery drop-off points.",
     "practical_tips": [
       "Switch from disposable cells to rechargeable AA and AAA batteries",
       "Tape over the terminals of used lithium batteries before storing",
       "Drop used batteries at supermarket or e-waste collection boxes"
     ],
-    "sdg_codes": ["SDG12", "SDG11"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG11"
+    ]
   },
   {
     "id": "recy-06",
     "category": "Recycling",
     "topic": "Upcycling and reuse",
-    "keywords": ["upcycle", "reuse", "repair", "donate", "clothes", "jars", "creative", "zero waste"],
+    "keywords": [
+      "upcycle",
+      "reuse",
+      "repair",
+      "donate",
+      "clothes",
+      "jars",
+      "creative",
+      "zero waste"
+    ],
     "content": "Upcycling and reusing items extends their lifespan and prevents raw materials and energy from being consumed for new manufacturing. Turning old clothes into cleaning rags, repairing broken electronics, or donating outgrown books keeps usable goods out of landfills entirely.",
     "practical_tips": [
       "Repair torn clothes or loose electronics before buying replacements",
       "Donate wearable clothing, shoes, and textbooks to local charities",
       "Repurpose old tin cans or glass jars as desk organizers or planters"
     ],
-    "sdg_codes": ["SDG12", "SDG11"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG11"
+    ]
   },
   {
     "id": "recy-07",
     "category": "Recycling",
     "topic": "Cleaning before recycling",
-    "keywords": ["rinse", "clean", "wash", "contamination", "food residue", "dry", "recycle", "sorting"],
+    "keywords": [
+      "rinse",
+      "clean",
+      "wash",
+      "contamination",
+      "food residue",
+      "dry",
+      "recycle",
+      "sorting"
+    ],
     "content": "Food grease and leftover liquids inside containers can contaminate an entire batch of recyclable paper, plastic, or cardboard, forcing recycling plants to dump it in a landfill. Giving containers a quick rinse and letting them dry ensures materials can actually be processed.",
     "practical_tips": [
       "Give jars, bottles, and tubs a quick rinse with leftover dishwater",
       "Shake out excess water and let recyclables dry before binning",
       "Empty food scraps completely from takeaway containers before recycling"
     ],
-    "sdg_codes": ["SDG12"]
+    "sdg_codes": [
+      "SDG12"
+    ]
   },
   {
     "id": "clim-01",
     "category": "Climate Change",
     "topic": "Causes of climate change",
-    "keywords": ["climate change", "causes", "global warming", "greenhouse gas", "co2", "fossil fuel", "carbon"],
+    "keywords": [
+      "climate change",
+      "causes",
+      "global warming",
+      "greenhouse gas",
+      "co2",
+      "fossil fuel",
+      "carbon"
+    ],
     "content": "Climate change is primarily driven by human activities that release heat-trapping greenhouse gases such as carbon dioxide and methane into the atmosphere. Burning coal, oil, and natural gas for electricity, industry, and transport—alongside deforestation—acts like a blanket that warms the planet over time.",
     "practical_tips": [
       "Use electricity sparingly since much of the grid still uses fossil fuels",
       "Reduce reliance on private fuel-powered vehicles for short trips",
       "Learn how local energy and land-use choices affect carbon emissions"
     ],
-    "sdg_codes": ["SDG13", "SDG4"]
+    "sdg_codes": [
+      "SDG13",
+      "SDG4"
+    ]
   },
   {
     "id": "clim-02",
     "category": "Climate Change",
     "topic": "Effects of climate change",
-    "keywords": ["effects", "impacts", "heatwave", "sea level", "flood", "drought", "weather", "climate change"],
+    "keywords": [
+      "effects",
+      "impacts",
+      "heatwave",
+      "sea level",
+      "flood",
+      "drought",
+      "weather",
+      "climate change"
+    ],
     "content": "Rising global temperatures trigger more intense heatwaves, heavier monsoon flooding, prolonged droughts, melting glaciers, and rising sea levels. These shifts disrupt agriculture, strain freshwater supplies, damage infrastructure, and increase health risks for vulnerable communities worldwide.",
     "practical_tips": [
       "Stay informed about local heatwave and extreme weather alerts",
       "Conserve freshwater at home to prepare for drier seasons",
       "Support community shade, drainage, and green-cover initiatives"
     ],
-    "sdg_codes": ["SDG13", "SDG11"]
+    "sdg_codes": [
+      "SDG13",
+      "SDG11"
+    ]
   },
   {
     "id": "clim-03",
     "category": "Climate Change",
     "topic": "Carbon footprint",
-    "keywords": ["carbon footprint", "emissions", "shrink", "reduce", "co2", "lifestyle", "diet", "travel"],
+    "keywords": [
+      "carbon footprint",
+      "emissions",
+      "shrink",
+      "reduce",
+      "co2",
+      "lifestyle",
+      "diet",
+      "travel"
+    ],
     "content": "A carbon footprint measures the total greenhouse gases produced directly and indirectly by your daily choices, including electricity use, transport, diet, and shopping. Tracking and trimming high-emission habits—such as excessive car travel, wasted electricity, and frequent fast-fashion purchases—lowers your impact.",
     "practical_tips": [
       "Walk, cycle, or use public transport instead of driving solo",
       "Cut back on food waste and include more plant-based meals",
       "Buy durable goods and avoid unnecessary fast-fashion purchases"
     ],
-    "sdg_codes": ["SDG13", "SDG4"]
+    "sdg_codes": [
+      "SDG13",
+      "SDG4"
+    ]
   },
   {
     "id": "clim-04",
     "category": "Climate Change",
     "topic": "Public transport",
-    "keywords": ["public transport", "bus", "train", "metro", "carpool", "commute", "cycling", "walking"],
+    "keywords": [
+      "public transport",
+      "bus",
+      "train",
+      "metro",
+      "carpool",
+      "commute",
+      "cycling",
+      "walking"
+    ],
     "content": "Transportation is a major source of urban carbon emissions and air pollution. Replacing solo car or motorbike trips with buses, trains, metro rail, carpooling, walking, or cycling cuts per-person fuel consumption sharply, eases traffic congestion, and improves city air quality.",
     "practical_tips": [
       "Take the bus, metro, or local train for daily college or office commutes",
       "Carpool with classmates or coworkers traveling on the same route",
       "Walk or ride a bicycle for short neighborhood errands"
     ],
-    "sdg_codes": ["SDG13", "SDG11"]
+    "sdg_codes": [
+      "SDG13",
+      "SDG11"
+    ]
   },
   {
     "id": "clim-05",
     "category": "Climate Change",
     "topic": "Tree planting",
-    "keywords": ["tree planting", "trees", "forest", "afforestation", "shade", "co2", "carbon", "green"],
+    "keywords": [
+      "tree planting",
+      "trees",
+      "forest",
+      "afforestation",
+      "shade",
+      "co2",
+      "carbon",
+      "green"
+    ],
     "content": "Trees naturally absorb carbon dioxide from the air as they grow, storing carbon in trunks, roots, and soil. In cities, native trees also cool neighborhoods through shade and evaporation, prevent soil erosion, and provide habitats for local birds and pollinators.",
     "practical_tips": [
       "Plant native tree species suited to your local soil and rainfall",
       "Water and protect young saplings for their first two to three years",
       "Join local campus or neighborhood urban greening drives"
     ],
-    "sdg_codes": ["SDG13", "SDG11"]
+    "sdg_codes": [
+      "SDG13",
+      "SDG11"
+    ]
   },
   {
     "id": "clim-06",
     "category": "Climate Change",
     "topic": "Renewable energy",
-    "keywords": ["renewable energy", "solar", "wind", "hydro", "clean energy", "fossil fuels", "climate"],
+    "keywords": [
+      "renewable energy",
+      "solar",
+      "wind",
+      "hydro",
+      "clean energy",
+      "fossil fuels",
+      "climate"
+    ],
     "content": "Renewable energy sources such as solar, wind, and hydropower generate electricity without burning fossil fuels or releasing carbon dioxide during operation. Transitioning power grids and homes from coal and gas to clean renewables is essential for slowing long-term climate warming.",
     "practical_tips": [
       "Support green electricity tariffs if your utility offers them",
       "Consider solar water heaters or rooftop solar panels for homes",
       "Use energy efficiently so clean power can cover more demand"
     ],
-    "sdg_codes": ["SDG13", "SDG4"]
+    "sdg_codes": [
+      "SDG13",
+      "SDG4"
+    ]
   },
   {
     "id": "clim-07",
     "category": "Climate Change",
     "topic": "Individual and community action",
-    "keywords": ["action", "community", "awareness", "climate", "youth", "local", "sustainability", "education"],
+    "keywords": [
+      "action",
+      "community",
+      "awareness",
+      "climate",
+      "youth",
+      "local",
+      "sustainability",
+      "education"
+    ],
     "content": "While governments and industries drive large-scale policy changes, everyday individual habits and local community groups create momentum for sustainability. Sharing reliable facts, organizing campus cleanups, and advocating for better recycling or transit build lasting collective impact.",
     "practical_tips": [
       "Share verified sustainability tips with friends and family",
       "Participate in local clean-up, composting, or energy-saving clubs",
       "Support businesses that minimize packaging and waste"
     ],
-    "sdg_codes": ["SDG13", "SDG4", "SDG11"]
+    "sdg_codes": [
+      "SDG13",
+      "SDG4",
+      "SDG11"
+    ]
   },
   {
     "id": "sdg-01",
     "category": "Climate Change",
     "topic": "SDG 1: No Poverty",
-    "keywords": ["sdg1", "sdg 1", "no poverty", "poverty", "goal 1", "un sdg 1"],
+    "keywords": [
+      "sdg1",
+      "sdg 1",
+      "no poverty",
+      "poverty",
+      "goal 1",
+      "un sdg 1"
+    ],
     "content": "SDG 1 (No Poverty) aims to end poverty in all its forms everywhere. It focuses on ensuring equal access to basic resources, social protection systems, and building resilience among vulnerable communities against climate-related extreme events and economic shocks.",
     "practical_tips": [
       "Support local businesses and fair-trade goods that pay fair wages",
       "Donate usable clothes, books, and food rather than discarding them",
       "Promote awareness of community support and livelihood programs"
     ],
-    "sdg_codes": ["SDG4", "SDG11", "SDG13"]
+    "sdg_codes": [
+      "SDG4",
+      "SDG11",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-02",
     "category": "Climate Change",
     "topic": "SDG 2: Zero Hunger",
-    "keywords": ["sdg2", "sdg 2", "zero hunger", "hunger", "food security", "goal 2", "un sdg 2"],
+    "keywords": [
+      "sdg2",
+      "sdg 2",
+      "zero hunger",
+      "hunger",
+      "food security",
+      "goal 2",
+      "un sdg 2"
+    ],
     "content": "SDG 2 (Zero Hunger) seeks to end hunger, achieve food security, improve nutrition, and promote sustainable agriculture. It emphasizes resilient farming practices, reducing post-harvest losses, and protecting soil and water resources for future food production.",
     "practical_tips": [
       "Avoid wasting food by planning meals and storing leftovers properly",
       "Buy locally grown, seasonal produce to support sustainable farms",
       "Compost organic kitchen scraps to return nutrients to soil"
     ],
-    "sdg_codes": ["SDG12", "SDG13"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-03",
     "category": "Climate Change",
     "topic": "SDG 3: Good Health and Well-Being",
-    "keywords": ["sdg3", "sdg 3", "good health", "well-being", "health", "goal 3", "un sdg 3"],
+    "keywords": [
+      "sdg3",
+      "sdg 3",
+      "good health",
+      "well-being",
+      "health",
+      "goal 3",
+      "un sdg 3"
+    ],
     "content": "SDG 3 (Good Health and Well-Being) aims to ensure healthy lives and promote well-being for all ages. It links directly to environmental health, including reducing air, water, and soil pollution that cause respiratory and waterborne illnesses.",
     "practical_tips": [
       "Avoid burning household waste or plastics that release toxic smoke",
       "Use clean drinking water and maintain proper waste segregation",
       "Walk or cycle for short trips to boost health and cut air pollution"
     ],
-    "sdg_codes": ["SDG6", "SDG11", "SDG13"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG11",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-04",
     "category": "Climate Change",
     "topic": "SDG 4: Quality Education",
-    "keywords": ["sdg4", "sdg 4", "quality education", "education", "learning", "goal 4", "un sdg 4"],
+    "keywords": [
+      "sdg4",
+      "sdg 4",
+      "quality education",
+      "education",
+      "learning",
+      "goal 4",
+      "un sdg 4"
+    ],
     "content": "SDG 4 (Quality Education) ensures inclusive and equitable quality education and promotes lifelong learning opportunities for all. It includes sustainability and climate literacy so students and communities can make informed environmental decisions.",
     "practical_tips": [
       "Share verified sustainability tips with classmates, friends, and family",
       "Join campus eco-clubs, workshops, or sustainability hackathons",
       "Reuse textbooks and notebooks or donate them to younger students"
     ],
-    "sdg_codes": ["SDG4", "SDG13"]
+    "sdg_codes": [
+      "SDG4",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-05",
     "category": "Climate Change",
     "topic": "SDG 5: Gender Equality",
-    "keywords": ["sdg5", "sdg 5", "gender equality", "women", "equality", "goal 5", "un sdg 5"],
+    "keywords": [
+      "sdg5",
+      "sdg 5",
+      "gender equality",
+      "women",
+      "equality",
+      "goal 5",
+      "un sdg 5"
+    ],
     "content": "SDG 5 (Gender Equality) aims to achieve gender equality and empower all women and girls. In sustainability, it promotes equal participation in climate leadership, agriculture, and clean water access, as women often manage household water and energy needs.",
     "practical_tips": [
       "Support inclusive participation in community environmental projects",
       "Advocate for safe, nearby access to clean water and sanitation for all",
       "Encourage women and girls in STEM and sustainability leadership"
     ],
-    "sdg_codes": ["SDG4", "SDG6", "SDG11"]
+    "sdg_codes": [
+      "SDG4",
+      "SDG6",
+      "SDG11"
+    ]
   },
   {
     "id": "sdg-06",
     "category": "Water Conservation",
     "topic": "SDG 6: Clean Water and Sanitation",
-    "keywords": ["sdg6", "sdg 6", "clean water", "sanitation", "water goal", "goal 6", "un sdg 6"],
+    "keywords": [
+      "sdg6",
+      "sdg 6",
+      "clean water",
+      "sanitation",
+      "water goal",
+      "goal 6",
+      "un sdg 6"
+    ],
     "content": "SDG 6 (Clean Water and Sanitation) ensures availability and sustainable management of water and sanitation for all. It covers safe drinking water, improving water quality by reducing pollution, increasing water-use efficiency, and protecting freshwater ecosystems.",
     "practical_tips": [
       "Fix leaking taps and install low-flow aerators at home",
       "Practice rainwater harvesting and safe greywater reuse",
       "Never pour paints, oils, or harsh chemicals down household drains"
     ],
-    "sdg_codes": ["SDG6", "SDG12"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG12"
+    ]
   },
   {
     "id": "sdg-07",
     "category": "Electricity Savings",
     "topic": "SDG 7: Affordable and Clean Energy",
-    "keywords": ["sdg7", "sdg 7", "clean energy", "affordable energy", "renewable goal", "goal 7", "un sdg 7"],
+    "keywords": [
+      "sdg7",
+      "sdg 7",
+      "clean energy",
+      "affordable energy",
+      "renewable goal",
+      "goal 7",
+      "un sdg 7"
+    ],
     "content": "SDG 7 (Affordable and Clean Energy) ensures access to affordable, reliable, sustainable, and modern energy for all. It promotes expanding renewable energy sources like solar and wind, improving energy efficiency, and cutting dependence on fossil fuels.",
     "practical_tips": [
       "Switch to LED lighting and 4-star or 5-star BEE rated appliances",
       "Turn off standby power and unplug idle chargers",
       "Adopt rooftop solar panels or solar water heaters where possible"
     ],
-    "sdg_codes": ["SDG7", "SDG13"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-08",
     "category": "Climate Change",
     "topic": "SDG 8: Decent Work and Economic Growth",
-    "keywords": ["sdg8", "sdg 8", "decent work", "economic growth", "green jobs", "goal 8", "un sdg 8"],
+    "keywords": [
+      "sdg8",
+      "sdg 8",
+      "decent work",
+      "economic growth",
+      "green jobs",
+      "goal 8",
+      "un sdg 8"
+    ],
     "content": "SDG 8 (Decent Work and Economic Growth) promotes sustained, inclusive, and sustainable economic growth alongside decent work for all. It encourages decoupling economic progress from environmental harm through clean technology and green jobs.",
     "practical_tips": [
       "Support local repair shops, artisans, and eco-friendly businesses",
       "Choose durable products built to last over disposable items",
       "Explore careers and projects in renewable energy and circular economy"
     ],
-    "sdg_codes": ["SDG12", "SDG13"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-09",
     "category": "Electricity Savings",
     "topic": "SDG 9: Industry, Innovation and Infrastructure",
-    "keywords": ["sdg9", "sdg 9", "industry", "innovation", "infrastructure", "goal 9", "un sdg 9"],
+    "keywords": [
+      "sdg9",
+      "sdg 9",
+      "industry",
+      "innovation",
+      "infrastructure",
+      "goal 9",
+      "un sdg 9"
+    ],
     "content": "SDG 9 (Industry, Innovation and Infrastructure) focuses on building resilient infrastructure, promoting inclusive and sustainable industrialization, and fostering innovation. Clean technologies, smart grids, and sustainable materials are central to achieving this goal.",
     "practical_tips": [
       "Use energy-efficient appliances and smart power strips at home",
       "Support digital paperless workflows to cut resource consumption",
       "Build or back tech projects that solve local sustainability problems"
     ],
-    "sdg_codes": ["SDG7", "SDG11", "SDG13"]
+    "sdg_codes": [
+      "SDG7",
+      "SDG11",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-10",
     "category": "Climate Change",
     "topic": "SDG 10: Reduced Inequalities",
-    "keywords": ["sdg10", "sdg 10", "reduced inequalities", "inequality", "equity", "goal 10", "un sdg 10"],
+    "keywords": [
+      "sdg10",
+      "sdg 10",
+      "reduced inequalities",
+      "inequality",
+      "equity",
+      "goal 10",
+      "un sdg 10"
+    ],
     "content": "SDG 10 (Reduced Inequalities) aims to reduce inequality within and among countries. In climate action, it emphasizes fair access to clean water, clean energy, and green spaces so vulnerable groups are not left behind during environmental transitions.",
     "practical_tips": [
       "Donate functional electronics, books, and clothing to those in need",
       "Support community greening and clean-water initiatives in underserved areas",
       "Promote accessible public transport and shared local resources"
     ],
-    "sdg_codes": ["SDG4", "SDG11", "SDG13"]
+    "sdg_codes": [
+      "SDG4",
+      "SDG11",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-11",
     "category": "Waste Management",
     "topic": "SDG 11: Sustainable Cities and Communities",
-    "keywords": ["sdg11", "sdg 11", "sustainable cities", "communities", "urban", "goal 11", "un sdg 11"],
+    "keywords": [
+      "sdg11",
+      "sdg 11",
+      "sustainable cities",
+      "communities",
+      "urban",
+      "goal 11",
+      "un sdg 11"
+    ],
     "content": "SDG 11 (Sustainable Cities and Communities) aims to make cities and human settlements inclusive, safe, resilient, and sustainable. Key priorities include efficient public transport, municipal waste management, clean air quality, and accessible green spaces.",
     "practical_tips": [
       "Use buses, trains, metro rail, carpooling, or cycling for commutes",
       "Segregate wet and dry waste daily to support city recycling",
       "Participate in local tree-planting and neighborhood cleanup drives"
     ],
-    "sdg_codes": ["SDG11", "SDG12", "SDG13"]
+    "sdg_codes": [
+      "SDG11",
+      "SDG12",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-12",
     "category": "Recycling",
     "topic": "SDG 12: Responsible Consumption and Production",
-    "keywords": ["sdg12", "sdg 12", "responsible consumption", "production", "circular economy", "goal 12", "un sdg 12"],
+    "keywords": [
+      "sdg12",
+      "sdg 12",
+      "responsible consumption",
+      "production",
+      "circular economy",
+      "goal 12",
+      "un sdg 12"
+    ],
     "content": "SDG 12 (Responsible Consumption and Production) promotes doing more and better with less. It focuses on cutting food waste, reducing single-use plastics, recycling properly, managing hazardous waste safely, and shifting toward sustainable lifestyles.",
     "practical_tips": [
       "Follow the reduce, reuse, recycle, and repair hierarchy at home",
       "Rinse and dry plastics, glass, and metals before recycling",
       "Carry reusable cloth bags, steel bottles, and food containers"
     ],
-    "sdg_codes": ["SDG12", "SDG11"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG11"
+    ]
   },
   {
     "id": "sdg-13",
     "category": "Climate Change",
     "topic": "SDG 13: Climate Action",
-    "keywords": ["sdg13", "sdg 13", "climate action", "climate goal", "global warming goal", "goal 13", "un sdg 13"],
+    "keywords": [
+      "sdg13",
+      "sdg 13",
+      "climate action",
+      "climate goal",
+      "global warming goal",
+      "goal 13",
+      "un sdg 13"
+    ],
     "content": "SDG 13 (Climate Action) calls for urgent action to combat climate change and its impacts. It focuses on cutting greenhouse gas emissions, strengthening resilience to climate hazards like floods and heatwaves, and raising public climate awareness.",
     "practical_tips": [
       "Lower electricity use and switch to renewable energy where possible",
       "Reduce your carbon footprint by choosing public transit or cycling",
       "Stay prepared for extreme weather alerts and conserve freshwater"
     ],
-    "sdg_codes": ["SDG13", "SDG4"]
+    "sdg_codes": [
+      "SDG13",
+      "SDG4"
+    ]
   },
   {
     "id": "sdg-14",
     "category": "Recycling",
     "topic": "SDG 14: Life Below Water",
-    "keywords": ["sdg14", "sdg 14", "life below water", "ocean", "marine", "sea", "goal 14", "un sdg 14"],
+    "keywords": [
+      "sdg14",
+      "sdg 14",
+      "life below water",
+      "ocean",
+      "marine",
+      "sea",
+      "goal 14",
+      "un sdg 14"
+    ],
     "content": "SDG 14 (Life Below Water) aims to conserve and sustainably use oceans, seas, and marine resources. Reducing plastic pollution, preventing chemical runoff into drains, and choosing sustainable practices help protect aquatic ecosystems and marine wildlife.",
     "practical_tips": [
       "Refuse single-use plastic bags, straws, and disposable cutlery",
       "Dispose of plastics and e-waste properly so they never reach waterways",
       "Use biodegradable soaps and never dump chemicals into sinks or drains"
     ],
-    "sdg_codes": ["SDG6", "SDG12"]
+    "sdg_codes": [
+      "SDG6",
+      "SDG12"
+    ]
   },
   {
     "id": "sdg-15",
     "category": "Climate Change",
     "topic": "SDG 15: Life on Land",
-    "keywords": ["sdg15", "sdg 15", "life on land", "forests", "biodiversity", "soil", "goal 15", "un sdg 15"],
+    "keywords": [
+      "sdg15",
+      "sdg 15",
+      "life on land",
+      "forests",
+      "biodiversity",
+      "soil",
+      "goal 15",
+      "un sdg 15"
+    ],
     "content": "SDG 15 (Life on Land) protects, restores, and promotes sustainable use of terrestrial ecosystems, forests, and biodiversity. It combats desertification, halts land degradation, and encourages responsible paper, wood, and land use.",
     "practical_tips": [
       "Plant and care for native trees to support local biodiversity",
       "Recycle clean paper and cardboard to reduce demand for fresh timber",
       "Compost organic waste to enrich soil naturally"
     ],
-    "sdg_codes": ["SDG12", "SDG13"]
+    "sdg_codes": [
+      "SDG12",
+      "SDG13"
+    ]
   },
   {
     "id": "sdg-16",
     "category": "Climate Change",
     "topic": "SDG 16: Peace, Justice and Strong Institutions",
-    "keywords": ["sdg16", "sdg 16", "peace", "justice", "strong institutions", "governance", "goal 16", "un sdg 16"],
+    "keywords": [
+      "sdg16",
+      "sdg 16",
+      "peace",
+      "justice",
+      "strong institutions",
+      "governance",
+      "goal 16",
+      "un sdg 16"
+    ],
     "content": "SDG 16 (Peace, Justice and Strong Institutions) promotes peaceful, inclusive societies and accountable, transparent institutions. Strong environmental rules, civic reporting, and fair resource governance help ensure sustainability policies are followed effectively.",
     "practical_tips": [
       "Report illegal open waste burning or dumping to local civic bodies",
       "Follow local municipal waste segregation and water conservation rules",
       "Stay informed about local environmental policies and public initiatives"
     ],
-    "sdg_codes": ["SDG11", "SDG4"]
+    "sdg_codes": [
+      "SDG11",
+      "SDG4"
+    ]
   },
   {
     "id": "sdg-17",
     "category": "Climate Change",
     "topic": "SDG 17: Partnerships for the Goals",
-    "keywords": ["sdg17", "sdg 17", "partnerships", "collaboration", "global goals", "goal 17", "un sdg 17"],
+    "keywords": [
+      "sdg17",
+      "sdg 17",
+      "partnerships",
+      "collaboration",
+      "global goals",
+      "goal 17",
+      "un sdg 17"
+    ],
     "content": "SDG 17 (Partnerships for the Goals) strengthens global, national, and local partnerships to achieve all Sustainable Development Goals. Tackling climate change, waste, and clean energy requires collaboration among governments, universities, businesses, and citizens.",
     "practical_tips": [
       "Collaborate in campus eco-clubs, hackathons, and community cleanups",
       "Share reliable sustainability resources with your network",
       "Support partnerships that bring clean energy and recycling to local areas"
     ],
-    "sdg_codes": ["SDG4", "SDG11", "SDG13"]
+    "sdg_codes": [
+      "SDG4",
+      "SDG11",
+      "SDG13"
+    ]
   }
 ]

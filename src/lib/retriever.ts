@@ -15,7 +15,7 @@ const STOP = new Set(
     "when where which who can could do does i my me we our you your it its this that " +
     "with at from should would will way ways some any about tell please help much many " +
     "best reduce save use using make home suggest give tip tips advice idea ideas " +
-    "need want get got problem issue having there here fix stop"
+    "need want get got problem issue having there here fix stop manage managing handle handling deal properly effectively daily everyday household house"
   ).split(" ")
 );
 
