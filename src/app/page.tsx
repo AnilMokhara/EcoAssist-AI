@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import CameraButton from "@/components/CameraButton";
+import EcoPlanModal, { type SavedTip } from "@/components/EcoPlanModal";
 import { CONCERNS, type Concern } from "@/lib/contracts";
 
 interface Correction {
@@ -87,6 +88,24 @@ const VISION_URL = "/api/vision";
 const THREADS_STORAGE_KEY = "ecoassist_chat_threads_v2";
 const LEGACY_STORAGE_KEY = "ecoassist_chat_history_v1";
 const MAX_THREADS = 25;
+const ECO_PLAN_STORAGE_KEY = "ecoassist_eco_plan_v1";
+
+const tipKey = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
+
+function extractSdgCodes(data: ChatResponse): string[] {
+  const raw = data.sdg_tags || data.sdg_codes || [];
+  return raw
+    .map((s) => (typeof s === "string" ? s : s.code || ""))
+    .filter(Boolean);
+}
+
+function extractFirstSource(data: ChatResponse): string {
+  const first = (data.sources || [])[0];
+  if (!first) return "";
+  return typeof first === "string"
+    ? first
+    : first.title || first.name || first.topic || "";
+}
 
 const GREETING_RE =
   /^(hi|hello|hey|hlo|yo|namaste|good\s+(morning|afternoon|evening)|help)[!.?\s]*$/i;
@@ -544,6 +563,9 @@ export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedConcern, setSelectedConcern] = useState<"Auto" | Concern>("Auto");
   const [domainBadge, setDomainBadge] = useState("Auto-detecting domain");
+  const [savedTips, setSavedTips] = useState<SavedTip[]>([]);
+  const [planOpen, setPlanOpen] = useState(false);
+  const [planTab, setPlanTab] = useState<"plan" | "calc">("plan");
   const chatEndRef = useRef<HTMLDivElement>(null);
   const activeThreadIdRef = useRef<string | null>(null);
 
@@ -553,7 +575,86 @@ export default function HomePage() {
 
   useEffect(() => {
     setThreads(loadThreadsFromStorage());
+    try {
+      const raw = localStorage.getItem(ECO_PLAN_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setSavedTips(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    }
   }, []);
+
+  const persistSavedTips = (next: SavedTip[]) => {
+    try {
+      localStorage.setItem(ECO_PLAN_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+  };
+
+  const savedTipKeys = React.useMemo(
+    () => new Set(savedTips.map((t) => t.key)),
+    [savedTips]
+  );
+
+  const pendingTipCount = savedTips.filter((t) => !t.done).length;
+
+  const toggleSaveTip = (item: Omit<SavedTip, "key" | "done" | "savedAt">) => {
+    const key = tipKey(item.text);
+    if (!key) return;
+    setSavedTips((prev) => {
+      const exists = prev.some((t) => t.key === key);
+      const next = exists
+        ? prev.filter((t) => t.key !== key)
+        : [{ ...item, key, done: false, savedAt: Date.now() }, ...prev];
+      persistSavedTips(next);
+      return next;
+    });
+  };
+
+  const saveAllTips = (items: Array<Omit<SavedTip, "key" | "done" | "savedAt">>) => {
+    setSavedTips((prev) => {
+      const existing = new Set(prev.map((t) => t.key));
+      const additions: SavedTip[] = [];
+      for (const item of items) {
+        const key = tipKey(item.text);
+        if (key && !existing.has(key)) {
+          existing.add(key);
+          additions.push({ ...item, key, done: false, savedAt: Date.now() });
+        }
+      }
+      if (!additions.length) return prev;
+      const next = [...additions, ...prev];
+      persistSavedTips(next);
+      return next;
+    });
+  };
+
+  const toggleTipDone = (key: string) => {
+    setSavedTips((prev) => {
+      const next = prev.map((t) => (t.key === key ? { ...t, done: !t.done } : t));
+      persistSavedTips(next);
+      return next;
+    });
+  };
+
+  const removeSavedTip = (key: string) => {
+    setSavedTips((prev) => {
+      const next = prev.filter((t) => t.key !== key);
+      persistSavedTips(next);
+      return next;
+    });
+  };
+
+  const clearDoneTips = () => {
+    setSavedTips((prev) => {
+      const next = prev.filter((t) => !t.done);
+      persistSavedTips(next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -1029,6 +1130,21 @@ export default function HomePage() {
               <div className="auto-domain-indicator glass-subtle">
                 <span>{domainBadge}</span>
               </div>
+
+              <button
+                type="button"
+                className="eco-plan-btn"
+                onClick={() => {
+                  setPlanTab("plan");
+                  setPlanOpen(true);
+                }}
+                title="Open My Eco Plan & Savings Calculator"
+              >
+                <span>Eco Plan</span>
+                {pendingTipCount > 0 && (
+                  <span className="eco-plan-count">{pendingTipCount}</span>
+                )}
+              </button>
             </div>
           </header>
 
@@ -1079,6 +1195,9 @@ export default function HomePage() {
                       data={m.data!}
                       domain={m.domain}
                       onSuggestion={handleSubmit}
+                      savedTipKeys={savedTipKeys}
+                      onToggleSaveTip={toggleSaveTip}
+                      onSaveAllTips={saveAllTips}
                     />
                   )
                 )}
@@ -1151,6 +1270,16 @@ export default function HomePage() {
           </footer>
         </main>
       </div>
+
+      <EcoPlanModal
+        open={planOpen}
+        initialTab={planTab}
+        tips={savedTips}
+        onClose={() => setPlanOpen(false)}
+        onToggleDone={toggleTipDone}
+        onRemoveTip={removeSavedTip}
+        onClearDone={clearDoneTips}
+      />
     </>
   );
 }
@@ -1346,11 +1475,18 @@ function BotMessage({
   data,
   domain,
   onSuggestion,
+  savedTipKeys,
+  onToggleSaveTip,
+  onSaveAllTips,
 }: {
   data: ChatResponse;
   domain?: string;
   onSuggestion: (q: string) => void;
+  savedTipKeys: Set<string>;
+  onToggleSaveTip: (item: Omit<SavedTip, "key" | "done" | "savedAt">) => void;
+  onSaveAllTips: (items: Array<Omit<SavedTip, "key" | "done" | "savedAt">>) => void;
 }) {
+  const [copiedCard, setCopiedCard] = useState(false);
   if (data.is_greeting) {
     return (
       <div className="message-row bot">
@@ -1440,13 +1576,81 @@ function BotMessage({
           Array.isArray(data.recommendations) &&
           data.recommendations.length > 0 && (
             <div className="tips-block">
-              <div className="tips-title">
-                {data.is_followup ? "More Practical Tips" : "Practical Tips"}
+              <div className="tips-header">
+                <div className="tips-title">
+                  {data.is_followup ? "More Practical Tips" : "Practical Tips"}
+                </div>
+                <div className="tips-actions">
+                  <button
+                    type="button"
+                    className="tips-mini-btn"
+                    onClick={() =>
+                      onSaveAllTips(
+                        (data.recommendations || []).map((t) => ({
+                          text: t,
+                          domain: domain || data.detected_domain || "Sustainability",
+                          sdgCodes: extractSdgCodes(data),
+                          source: extractFirstSource(data),
+                        }))
+                      )
+                    }
+                  >
+                    {(data.recommendations || []).every((t) => savedTipKeys.has(tipKey(t)))
+                      ? "All saved"
+                      : "Save all"}
+                  </button>
+                  <button
+                    type="button"
+                    className="tips-mini-btn"
+                    onClick={async () => {
+                      const lines = [
+                        data.answer,
+                        "",
+                        ...(data.recommendations || []).map((t) => `- ${t}`),
+                        ...(sourceNames.length ? ["", `Sources: ${sourceNames.join(", ")}`] : []),
+                      ].join("\n");
+                      try {
+                        await navigator.clipboard.writeText(lines);
+                      } catch {
+                        const ta = document.createElement("textarea");
+                        ta.value = lines;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand("copy");
+                        document.body.removeChild(ta);
+                      }
+                      setCopiedCard(true);
+                      window.setTimeout(() => setCopiedCard(false), 1600);
+                    }}
+                  >
+                    {copiedCard ? "Copied!" : "Copy"}
+                  </button>
+                </div>
               </div>
-              <ul className="tips-list">
-                {data.recommendations.map((tip, i) => (
-                  <li key={i}>{tip}</li>
-                ))}
+              <ul className="tips-list actionable">
+                {data.recommendations.map((tip, i) => {
+                  const isSaved = savedTipKeys.has(tipKey(tip));
+                  return (
+                    <li key={i} className="tip-row">
+                      <span className="tip-row-text">{tip}</span>
+                      <button
+                        type="button"
+                        className={`tip-save-btn${isSaved ? " saved" : ""}`}
+                        onClick={() =>
+                          onToggleSaveTip({
+                            text: tip,
+                            domain: domain || data.detected_domain || "Sustainability",
+                            sdgCodes: extractSdgCodes(data),
+                            source: extractFirstSource(data),
+                          })
+                        }
+                        title={isSaved ? "Remove from My Eco Plan" : "Save to My Eco Plan"}
+                      >
+                        {isSaved ? "Saved \u2713" : "+ Save"}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
